@@ -49,7 +49,7 @@
             <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">1</span></button>
             <div class="profile-pill">
               <div class="avatar">AS</div>
-              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+              <div class="meta"><strong>Student</strong><span>Student</span></div>
             </div>
           </div>
         </header>
@@ -100,7 +100,15 @@
             <article class="card panel">
               <div class="panel-header">
                 <h3>Task list</h3>
-                <span class="metric-change">Pending + completed</span>
+                <div class="page-actions">
+                  <button class="btn btn-secondary active" data-task-filter="All" type="button">All</button>
+                  <button class="btn btn-secondary" data-task-filter="Pending" type="button">Pending</button>
+                  <button class="btn btn-secondary" data-task-filter="Completed" type="button">Completed</button>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="task-search">Search tasks</label>
+                <input id="task-search" type="search" placeholder="Search title or description..." />
               </div>
               <div id="task-list" class="task-list"></div>
             </article>

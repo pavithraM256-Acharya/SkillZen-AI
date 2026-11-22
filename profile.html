@@ -49,7 +49,7 @@
             <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">2</span></button>
             <div class="profile-pill">
               <div class="avatar">AS</div>
-              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+              <div class="meta"><strong>Student</strong><span>Student</span></div>
             </div>
           </div>
         </header>
@@ -67,7 +67,7 @@
               <div class="profile-top">
                 <div class="profile-avatar">AS</div>
                 <div class="profile-meta">
-                  <h3 id="profile-display-name">Aarav Sharma</h3>
+                  <h3 id="profile-display-name">Student</h3>
                   <p id="profile-display-branch">Information Science • 5th Semester</p>
                 </div>
               </div>
@@ -75,11 +75,11 @@
               <div class="info-grid">
                 <div class="info-item">
                   <span>Career Goal</span>
-                  <strong id="profile-display-goal">Software Engineer / Full-Stack Developer</strong>
+                  <strong id="profile-display-goal">Career goal not set</strong>
                 </div>
                 <div class="info-item">
                   <span>Study Time</span>
-                  <strong id="profile-display-time">8 hrs/week</strong>
+                  <strong id="profile-display-time">Study time not set</strong>
                 </div>
               </div>
 
@@ -90,11 +90,7 @@
 
               <div class="info-item" style="margin-top:16px;">
                 <span>Areas of Interest</span>
-                <div>
-                  <span class="skill-chip">AI & ML</span>
-                  <span class="skill-chip">Web Development</span>
-                  <span class="skill-chip">Career Growth</span>
-                </div>
+                <div id="interest-chips"></div>
               </div>
             </article>
 
@@ -106,11 +102,23 @@
                 <div class="form-grid">
                   <div class="field">
                     <label for="name">Student name</label>
-                    <input id="name" name="name" type="text" />
+                    <input id="name" name="name" type="text" required />
                   </div>
                   <div class="field">
-                    <label for="branch">Branch</label>
-                    <input id="branch" name="branch" type="text" />
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" />
+                  </div>
+                  <div class="field">
+                    <label for="college">College</label>
+                    <input id="college" name="college" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="degree">Degree</label>
+                    <input id="degree" name="degree" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="department">Department</label>
+                    <input id="department" name="department" type="text" />
                   </div>
                   <div class="field">
                     <label for="semester">Semester</label>

@@ -49,7 +49,7 @@
             <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">2</span></button>
             <div class="profile-pill">
               <div class="avatar">AS</div>
-              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+              <div class="meta"><strong>Student</strong><span>Student</span></div>
             </div>
           </div>
         </header>
@@ -67,6 +67,10 @@
               <div class="panel-header">
                 <h3>Skill overview</h3>
               </div>
+              <div class="field" style="margin-bottom:14px;">
+                <label for="skill-search">Search skills</label>
+                <input id="skill-search" type="search" placeholder="Search name, category or goal..." />
+              </div>
               <div id="skill-list" class="skill-list"></div>
             </article>
 
@@ -78,11 +82,26 @@
                 <div class="form-grid">
                   <div class="field" style="grid-column:1 / -1;">
                     <label for="skill-name">Skill name</label>
-                    <input id="skill-name" name="skill-name" type="text" placeholder="Python" />
+                    <input id="skill-name" name="name" type="text" placeholder="Python" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="skill-category">Skill category</label>
+                    <select id="skill-category" name="category">
+                      <option value="Technical">Technical</option>
+                      <option value="Programming">Programming</option>
+                      <option value="DSA">DSA</option>
+                      <option value="Communication">Communication</option>
+                      <option value="Database">Database</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
                   <div class="field" style="grid-column:1 / -1;">
                     <label for="skill-progress">Progress %</label>
-                    <input id="skill-progress" name="skill-progress" type="number" min="0" max="100" value="70" />
+                    <input id="skill-progress" name="progress" type="number" min="0" max="100" value="0" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="skill-goal">Learning goal</label>
+                    <input id="skill-goal" name="goal" type="text" placeholder="Complete 20 practice problems" />
                   </div>
                 </div>
                 <div class="form-actions">

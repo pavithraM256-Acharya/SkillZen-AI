@@ -801,6 +801,26 @@ img { max-width: 100%; display: block; }
   display: none;
 }
 
+.btn.active,
+[data-task-filter].active,
+[data-filter].active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+
+.topic-item.done {
+  opacity: 0.72;
+}
+
+.empty-inline {
+  color: var(--gray-500);
+  font-size: 0.86rem;
+}
+
+.toast[data-type="error"] {
+  background: rgba(234, 93, 93, 0.96);
+}
+
 @media (max-width: 980px) {
   .widget-grid, .page-grid { grid-template-columns: 1fr; }
   .sidebar {

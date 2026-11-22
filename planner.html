@@ -49,7 +49,7 @@
             <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">4</span></button>
             <div class="profile-pill">
               <div class="avatar">AS</div>
-              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+              <div class="meta"><strong>Student</strong><span>Student</span></div>
             </div>
           </div>
         </header>
@@ -65,7 +65,7 @@
           <div class="page-grid">
             <article class="card form-card">
               <div class="panel-header">
-                <h3>Add study topic</h3>
+                <h3>Add study session</h3>
               </div>
               <form id="planner-form">
                 <div class="form-grid">
@@ -79,15 +79,19 @@
                   </div>
                   <div class="field">
                     <label for="hours">Study hours</label>
-                    <input id="hours" name="hours" type="number" min="1" value="2" />
+                    <input id="hours" name="duration" type="number" min="0.25" step="0.25" value="1" />
                   </div>
                   <div class="field">
-                    <label for="exam-date">Exam date</label>
-                    <input id="exam-date" name="exam-date" type="date" />
+                    <label for="exam-date">Study date</label>
+                    <input id="exam-date" name="date" type="date" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="study-goal">Study goal</label>
+                    <textarea id="study-goal" name="goal" placeholder="What do you want to complete in this session?"></textarea>
                   </div>
                 </div>
                 <div class="form-actions">
-                  <button class="btn btn-primary" type="submit">Add topic</button>
+                  <button class="btn btn-primary" type="submit">Add study session</button>
                   <button class="btn btn-secondary" type="reset">Reset</button>
                 </div>
               </form>
@@ -97,11 +101,7 @@
               <div class="panel-header">
                 <h3>Study plan overview</h3>
               </div>
-              <div class="stat-row">
-                <div class="mini-stat"><span>Daily plan</span><strong>3 hrs</strong></div>
-                <div class="mini-stat"><span>Weekly plan</span><strong>15 hrs</strong></div>
-                <div class="mini-stat"><span>Completed</span><strong>40%</strong></div>
-              </div>
+              <div class="stat-row" id="planner-stats"></div>
               <div style="margin-top:20px;" id="planner-list" class="planner-list"></div>
             </article>
           </div>
