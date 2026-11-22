@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Search tasks, skills, internships..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">
+              🔔
+              <span class="badge">3</span>
+            </button>
+            <div class="profile-pill" aria-label="Student profile menu">
+              <div class="avatar">AS</div>
+              <div class="meta">
+                <strong>Aarav Sharma</strong>
+                <span>Student</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>Welcome back! Ready to grow today?</h2>
+              <p id="current-date">Date</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" type="button">+ Add Task</button>
+              <button class="btn btn-primary" type="button">Plan Study Time</button>
+            </div>
+          </div>
+
+          <section class="summary-grid grid">
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Total tasks</p>
+                  <h3 class="metric-value" data-metric="totalTasks">0</h3>
+                </div>
+                <div class="metric-icon">📝</div>
+              </div>
+              <span class="metric-change">+3 this week</span>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Completed</p>
+                  <h3 class="metric-value" data-metric="completedTasks">0</h3>
+                </div>
+                <div class="metric-icon">✅</div>
+              </div>
+              <span class="metric-change">Strong streak</span>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Pending</p>
+                  <h3 class="metric-value" data-metric="pendingTasks">0</h3>
+                </div>
+                <div class="metric-icon">⏳</div>
+              </div>
+              <span class="metric-change">2 due today</span>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Study hours</p>
+                  <h3 class="metric-value" data-metric="studyHours">0</h3>
+                </div>
+                <div class="metric-icon">⏱️</div>
+              </div>
+              <span class="metric-change">Goal: 22h</span>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Skills in progress</p>
+                  <h3 class="metric-value" data-metric="skillsInProgress">0</h3>
+                </div>
+                <div class="metric-icon">🚀</div>
+              </div>
+              <span class="metric-change">+2 active</span>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-head">
+                <div>
+                  <p class="metric-label">Applications</p>
+                  <h3 class="metric-value" data-metric="internshipApps">0</h3>
+                </div>
+                <div class="metric-icon">💼</div>
+              </div>
+              <span class="metric-change">2 interviews</span>
+            </article>
+          </section>
+
+          <section class="widget-grid grid">
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Today's task list</h3>
+                <button class="btn btn-secondary" type="button">View all</button>
+              </div>
+              <div id="today-task-list" class="task-list"></div>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Skill progress overview</h3>
+                <span class="metric-change" id="avg-skill-score">0%</span>
+              </div>
+              <div class="progress-stack" id="skill-progress-overview"></div>
+            </article>
+          </section>
+
+          <section class="widget-grid grid" style="margin-top:22px;">
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Weekly productivity</h3>
+                <span class="metric-change">+14% vs last week</span>
+              </div>
+              <div id="weekly-chart" class="chart-wrap"></div>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Placement preparation</h3>
+                <span class="metric-change">On track</span>
+              </div>
+              <div id="placement-progress"></div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      const currentDate = new Date();
+      document.getElementById('current-date').textContent = currentDate.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    </script>
+  </body>
+</html>

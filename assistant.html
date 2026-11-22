@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | AI Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Ask about study or career goals..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">5</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>AI Study and Career Assistant</h2>
+              <p>Demo conversations for future AI integration.</p>
+            </div>
+          </div>
+
+          <article class="card panel">
+            <div class="panel-header">
+              <h3>Assistant chat</h3>
+              <span class="metric-change">Demo responses only</span>
+            </div>
+
+            <div class="suggestion-list">
+              <button class="suggestion-tag" data-prompt="Create a 30-day Python roadmap" type="button">Create a 30-day Python roadmap</button>
+              <button class="suggestion-tag" data-prompt="What should I learn next?" type="button">What should I learn next?</button>
+              <button class="suggestion-tag" data-prompt="Help me plan my study week" type="button">Help me plan my study week</button>
+            </div>
+
+            <div id="assistant-chat" class="chat-box" style="margin-top:18px;"></div>
+
+            <form id="assistant-form" style="margin-top:18px;">
+              <div class="chat-input-row">
+                <input id="assistant-input" type="text" placeholder="Type your message..." />
+                <button class="btn btn-primary" type="submit">Send</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

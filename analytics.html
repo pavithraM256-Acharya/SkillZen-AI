@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Progress Analytics</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Search analytics..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">2</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>Progress and Analytics</h2>
+              <p>Review performance across study, skills and opportunities.</p>
+            </div>
+          </div>
+
+          <div class="widget-grid grid">
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Weekly study hours</h3>
+              </div>
+              <div id="analytics-chart" class="chart-wrap"></div>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Summary</h3>
+              </div>
+              <div id="analytics-summary" class="stat-row"></div>
+            </article>
+          </div>
+
+          <div class="widget-grid grid" style="margin-top:22px;">
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Task completion rate</h3>
+              </div>
+              <div class="mini-stat"><span>Completion</span><strong data-analytics="completionRate">0%</strong></div>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Skill development</h3>
+              </div>
+              <div class="mini-stat"><span>Average skill score</span><strong data-analytics="skillProgress">0%</strong></div>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

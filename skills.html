@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | My Skills</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Search skills..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">2</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>Skill Development Tracker</h2>
+              <p>Measure your technical learning progress.</p>
+            </div>
+          </div>
+
+          <div class="page-grid">
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Skill overview</h3>
+              </div>
+              <div id="skill-list" class="skill-list"></div>
+            </article>
+
+            <article class="card form-card">
+              <div class="panel-header">
+                <h3>Add or update a skill</h3>
+              </div>
+              <form id="skill-form">
+                <div class="form-grid">
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="skill-name">Skill name</label>
+                    <input id="skill-name" name="skill-name" type="text" placeholder="Python" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="skill-progress">Progress %</label>
+                    <input id="skill-progress" name="skill-progress" type="number" min="0" max="100" value="70" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Save skill</button>
+                  <button class="btn btn-secondary" type="reset">Clear</button>
+                </div>
+              </form>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

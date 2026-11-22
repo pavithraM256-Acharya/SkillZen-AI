@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | My Profile</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Search profile details..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">2</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>My Profile</h2>
+              <p>Build your academic and career identity.</p>
+            </div>
+          </div>
+
+          <div class="page-grid">
+            <article class="card profile-card">
+              <div class="profile-top">
+                <div class="profile-avatar">AS</div>
+                <div class="profile-meta">
+                  <h3 id="profile-display-name">Aarav Sharma</h3>
+                  <p id="profile-display-branch">Information Science • 5th Semester</p>
+                </div>
+              </div>
+
+              <div class="info-grid">
+                <div class="info-item">
+                  <span>Career Goal</span>
+                  <strong id="profile-display-goal">Software Engineer / Full-Stack Developer</strong>
+                </div>
+                <div class="info-item">
+                  <span>Study Time</span>
+                  <strong id="profile-display-time">8 hrs/week</strong>
+                </div>
+              </div>
+
+              <div class="info-item" style="margin-top:16px;">
+                <span>Technical Skills</span>
+                <div id="skill-chips"></div>
+              </div>
+
+              <div class="info-item" style="margin-top:16px;">
+                <span>Areas of Interest</span>
+                <div>
+                  <span class="skill-chip">AI & ML</span>
+                  <span class="skill-chip">Web Development</span>
+                  <span class="skill-chip">Career Growth</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card form-card">
+              <div class="panel-header">
+                <h3>Edit Profile</h3>
+              </div>
+              <form id="profile-form">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="name">Student name</label>
+                    <input id="name" name="name" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="branch">Branch</label>
+                    <input id="branch" name="branch" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="semester">Semester</label>
+                    <input id="semester" name="semester" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="time">Available study time</label>
+                    <input id="time" name="time" type="text" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="skills">Technical skills (comma separated)</label>
+                    <input id="skills" name="skills" type="text" value="Python, SQL, DSA, HTML/CSS, JavaScript" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="interests">Areas of interest (comma separated)</label>
+                    <input id="interests" name="interests" type="text" value="AI & ML, Web Development, Career Growth" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="goal">Career goal</label>
+                    <input id="goal" name="goal" type="text" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Save profile</button>
+                  <button class="btn btn-secondary" type="reset">Reset</button>
+                </div>
+              </form>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

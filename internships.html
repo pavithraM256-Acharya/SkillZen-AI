@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Internships</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input id="internship-search" type="text" placeholder="Search company or role..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">3</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>Internship Tracker</h2>
+              <p>Track companies, deadlines and application status.</p>
+            </div>
+          </div>
+
+          <div class="page-grid">
+            <article class="card form-card">
+              <div class="panel-header">
+                <h3>Add internship</h3>
+              </div>
+              <form id="internship-form">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="company-name">Company name</label>
+                    <input id="company-name" name="company" type="text" placeholder="TechNova" />
+                  </div>
+                  <div class="field">
+                    <label for="role-name">Internship role</label>
+                    <input id="role-name" name="role" type="text" placeholder="Software Engineer Intern" />
+                  </div>
+                  <div class="field">
+                    <label for="application-date">Application date</label>
+                    <input id="application-date" name="date" type="date" />
+                  </div>
+                  <div class="field">
+                    <label for="deadline-date">Deadline</label>
+                    <input id="deadline-date" name="deadline" type="date" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="status-select">Application status</label>
+                    <select id="status-select" name="status">
+                      <option value="Applied">Applied</option>
+                      <option value="Shortlisted">Shortlisted</option>
+                      <option value="Interview">Interview</option>
+                      <option value="Selected">Selected</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Add application</button>
+                  <button class="btn btn-secondary" type="reset">Clear</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Applications</h3>
+                <div class="page-actions">
+                  <button class="btn btn-secondary" data-filter="All" type="button">All</button>
+                  <button class="btn btn-secondary" data-filter="Applied" type="button">Applied</button>
+                  <button class="btn btn-secondary" data-filter="Interview" type="button">Interview</button>
+                </div>
+              </div>
+              <div id="internship-table"></div>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

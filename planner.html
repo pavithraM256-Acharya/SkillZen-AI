@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Smart Study Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-copy">
+            <h1>SkillZen AI</h1>
+            <span>Student Companion</span>
+          </div>
+        </div>
+        <nav aria-label="Sidebar navigation">
+          <ul class="nav-list">
+            <li class="nav-item"><a href="index.html"><span>🏠</span> Dashboard</a></li>
+            <li class="nav-item"><a href="profile.html"><span>👤</span> My Profile</a></li>
+            <li class="nav-item"><a href="tasks.html"><span>✅</span> Daily Tasks</a></li>
+            <li class="nav-item"><a href="planner.html"><span>📚</span> Study Planner</a></li>
+            <li class="nav-item"><a href="skills.html"><span>📈</span> My Skills</a></li>
+            <li class="nav-item"><a href="internships.html"><span>💼</span> Internships</a></li>
+            <li class="nav-item"><a href="placement.html"><span>🎯</span> Placement Preparation</a></li>
+            <li class="nav-item"><a href="assistant.html"><span>🤖</span> AI Assistant</a></li>
+            <li class="nav-item"><a href="analytics.html"><span>📊</span> Progress Analytics</a></li>
+            <li class="nav-item"><a href="about.html"><span>ℹ️</span> About Project</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <span class="label">Academic Project</span>
+          <strong>AI-Powered Student Productivity and Career Companion</strong>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; width:100%;">
+            <button class="mobile-toggle" aria-label="Toggle sidebar">☰</button>
+            <div class="search-wrap">
+              <i>🔎</i>
+              <input type="text" placeholder="Search study plan..." />
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">🔔<span class="badge">4</span></button>
+            <div class="profile-pill">
+              <div class="avatar">AS</div>
+              <div class="meta"><strong>Aarav Sharma</strong><span>Student</span></div>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <div>
+              <h2>Smart Study Planner</h2>
+              <p>Plan your subjects, topics and revision schedule.</p>
+            </div>
+          </div>
+
+          <div class="page-grid">
+            <article class="card form-card">
+              <div class="panel-header">
+                <h3>Add study topic</h3>
+              </div>
+              <form id="planner-form">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="subject">Subject</label>
+                    <input id="subject" name="subject" type="text" placeholder="Python" />
+                  </div>
+                  <div class="field">
+                    <label for="topic">Topic</label>
+                    <input id="topic" name="topic" type="text" placeholder="Functions and recursion" />
+                  </div>
+                  <div class="field">
+                    <label for="hours">Study hours</label>
+                    <input id="hours" name="hours" type="number" min="1" value="2" />
+                  </div>
+                  <div class="field">
+                    <label for="exam-date">Exam date</label>
+                    <input id="exam-date" name="exam-date" type="date" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Add topic</button>
+                  <button class="btn btn-secondary" type="reset">Reset</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card panel">
+              <div class="panel-header">
+                <h3>Study plan overview</h3>
+              </div>
+              <div class="stat-row">
+                <div class="mini-stat"><span>Daily plan</span><strong>3 hrs</strong></div>
+                <div class="mini-stat"><span>Weekly plan</span><strong>15 hrs</strong></div>
+                <div class="mini-stat"><span>Completed</span><strong>40%</strong></div>
+              </div>
+              <div style="margin-top:20px;" id="planner-list" class="planner-list"></div>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
