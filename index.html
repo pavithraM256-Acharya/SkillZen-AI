@@ -48,10 +48,50 @@
             </div>
           </div>
           <div class="topbar-actions">
-            <button class="icon-button" type="button" aria-label="Notifications">
-              🔔
-              <span class="badge">3</span>
-            </button>
+            <div class="notification-wrap">
+              <button class="icon-button" id="notification-toggle" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel">
+                🔔
+                <span class="badge" id="notification-count" hidden>0</span>
+              </button>
+              <section class="notification-panel" id="notification-panel" aria-label="Notifications and reminder settings" hidden>
+                <div class="notification-panel-header">
+                  <div>
+                    <h3>Notifications</h3>
+                    <p>Reminders based on your saved tasks and study plan.</p>
+                  </div>
+                  <button class="notification-close" type="button" aria-label="Close notifications">×</button>
+                </div>
+                <div class="notification-list" id="notification-list" aria-live="polite"></div>
+                <div class="notification-settings">
+                  <h4>Reminder settings</h4>
+                  <label class="notification-setting">
+                    <input type="checkbox" data-reminder-setting="enabled" checked />
+                    <span>Enable reminders</span>
+                  </label>
+                  <label class="notification-setting">
+                    <input type="checkbox" data-reminder-setting="upcoming" checked />
+                    <span>Upcoming task deadlines</span>
+                  </label>
+                  <label class="notification-setting">
+                    <input type="checkbox" data-reminder-setting="incomplete" checked />
+                    <span>Incomplete tasks</span>
+                  </label>
+                  <label class="notification-setting">
+                    <input type="checkbox" data-reminder-setting="overdue" checked />
+                    <span>Overdue tasks</span>
+                  </label>
+                  <label class="notification-setting">
+                    <input type="checkbox" data-reminder-setting="study" checked />
+                    <span>Study session reminders</span>
+                  </label>
+                </div>
+                <div class="notification-permission">
+                  <p>Browser alerts are optional and only appear while SkillZen AI is open. Reminders do not run after you close the website; background notifications are not set up yet.</p>
+                  <button class="btn btn-secondary" id="request-notification-permission" type="button">Allow browser alerts</button>
+                  <span class="permission-status" id="notification-permission-status" aria-live="polite"></span>
+                </div>
+              </section>
+            </div>
             <div class="profile-pill" aria-label="Student profile menu">
               <div class="avatar">AS</div>
               <div class="meta">

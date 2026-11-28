@@ -5,7 +5,9 @@ const STORAGE_KEYS = {
   planner: 'skillzen_planner',
   profile: 'skillzen_profile',
   placement: 'skillzen_placement',
-  chat: 'skillzen_chat'
+  chat: 'skillzen_chat',
+  reminderSettings: 'skillzen_reminder_settings',
+  sentReminders: 'skillzen_sent_reminders'
 };
 
 const emptyProfile = {
@@ -79,6 +81,229 @@ function showToast(message, type = 'success') {
   toast.classList.add('show');
   clearTimeout(showToast.timeoutId);
   showToast.timeoutId = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+const DEFAULT_REMINDER_SETTINGS = {
+  enabled: true,
+  upcoming: true,
+  incomplete: true,
+  overdue: true,
+  study: true
+};
+
+function getReminderSettings() {
+  const stored = getStoredData(STORAGE_KEYS.reminderSettings, {});
+  const saved = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  return Object.keys(DEFAULT_REMINDER_SETTINGS).reduce((settings, key) => {
+    settings[key] = typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_REMINDER_SETTINGS[key];
+    return settings;
+  }, {});
+}
+
+function dateDifferenceInDays(date, fromDate = todayString()) {
+  const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+  const fromParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromDate);
+  if (!dateParts || !fromParts) return null;
+  const target = Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]));
+  const current = Date.UTC(Number(fromParts[1]), Number(fromParts[2]) - 1, Number(fromParts[3]));
+  return Math.round((target - current) / 86400000);
+}
+
+function collectReminders() {
+  const reminders = [];
+  const today = todayString();
+  getStoredData(STORAGE_KEYS.tasks).forEach(task => {
+    if (task.completed || !task.date) return;
+    const daysUntilDue = dateDifferenceInDays(task.date, today);
+    if (daysUntilDue === null) return;
+    const id = task.id || `${task.title}:${task.date}`;
+    if (daysUntilDue > 0 && daysUntilDue <= 3) {
+      reminders.push({
+        key: `upcoming:${id}:${task.date}`,
+        kind: 'upcoming',
+        title: 'Deadline coming up',
+        message: `${task.title} is due ${daysUntilDue === 1 ? 'tomorrow' : `in ${daysUntilDue} days`}.`,
+        href: 'tasks.html'
+      });
+    } else if (daysUntilDue === 0) {
+      reminders.push({
+        key: `incomplete:${id}:${task.date}`,
+        kind: 'incomplete',
+        title: 'Task still incomplete',
+        message: `${task.title} is due today.`,
+        href: 'tasks.html'
+      });
+    } else if (daysUntilDue < 0) {
+      reminders.push({
+        key: `overdue:${id}:${task.date}`,
+        kind: 'overdue',
+        title: 'Overdue task',
+        message: `${task.title} was due ${task.date}.`,
+        href: 'tasks.html'
+      });
+    }
+  });
+  getStoredData(STORAGE_KEYS.planner).forEach(session => {
+    if (session.completed || session.date !== today) return;
+    const id = session.id || `${session.subject}:${session.topic}:${session.date}`;
+    reminders.push({
+      key: `study:${id}:${session.date}`,
+      kind: 'study',
+      title: 'Study session today',
+      message: `${session.subject}: ${session.topic}`,
+      href: 'planner.html'
+    });
+  });
+  return reminders;
+}
+
+function showReminderPopup(reminder) {
+  let container = document.getElementById('reminder-popups');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'reminder-popups';
+    container.className = 'reminder-popups';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(container);
+  }
+  const popup = document.createElement('div');
+  popup.className = `reminder-popup reminder-${reminder.kind}`;
+  popup.setAttribute('role', 'status');
+  popup.innerHTML = `
+    <div class="reminder-popup-copy">
+      <strong>${escapeHtml(reminder.title)}</strong>
+      <span>${escapeHtml(reminder.message)}</span>
+    </div>
+    <button class="reminder-dismiss" type="button" aria-label="Dismiss reminder">×</button>
+  `;
+  const dismiss = () => {
+    popup.classList.add('reminder-popup-hiding');
+    setTimeout(() => popup.remove(), 220);
+  };
+  popup.querySelector('.reminder-dismiss').addEventListener('click', dismiss);
+  container.appendChild(popup);
+  setTimeout(dismiss, 8000);
+
+  if (typeof window.Notification === 'function' && window.Notification.permission === 'granted') {
+    new window.Notification(reminder.title, {
+      body: reminder.message,
+      tag: reminder.key
+    });
+  }
+}
+
+function updateNotificationPermissionStatus() {
+  const status = document.getElementById('notification-permission-status');
+  const button = document.getElementById('request-notification-permission');
+  if (!status || !button) return;
+  if (typeof window.Notification !== 'function') {
+    status.textContent = 'Browser alerts are not supported here.';
+    button.disabled = true;
+    return;
+  }
+  if (typeof window.Notification.requestPermission !== 'function') {
+    status.textContent = 'Browser alert permission cannot be requested here.';
+    button.disabled = true;
+    return;
+  }
+  const permission = window.Notification.permission;
+  status.textContent = permission === 'granted'
+    ? 'Browser alerts are allowed.'
+    : permission === 'denied'
+      ? 'Browser alerts are blocked in browser settings.'
+      : 'Permission has not been requested.';
+  button.disabled = permission !== 'default';
+}
+
+function refreshSmartNotifications() {
+  const settings = getReminderSettings();
+  const reminders = collectReminders().filter(reminder => settings.enabled && settings[reminder.kind]);
+  const count = document.getElementById('notification-count');
+  if (count) {
+    count.textContent = reminders.length > 9 ? '9+' : String(reminders.length);
+    count.hidden = reminders.length === 0;
+  }
+
+  const list = document.getElementById('notification-list');
+  if (list) {
+    list.innerHTML = reminders.length ? reminders.map(reminder => `
+      <a class="notification-item notification-${reminder.kind}" href="${reminder.href}">
+        <span class="notification-dot" aria-hidden="true"></span>
+        <span class="notification-copy">
+          <strong>${escapeHtml(reminder.title)}</strong>
+          <span>${escapeHtml(reminder.message)}</span>
+        </span>
+      </a>
+    `).join('') : `<div class="notification-empty">${settings.enabled ? 'You’re all caught up. No active reminders.' : 'Reminders are turned off. You can enable them below.'}</div>`;
+  }
+
+  const sent = getStoredData(STORAGE_KEYS.sentReminders, []);
+  const sentKeys = new Set(Array.isArray(sent) ? sent : []);
+  const newReminders = reminders.filter(reminder => !sentKeys.has(reminder.key));
+  if (newReminders.length) {
+    newReminders.forEach(reminder => {
+      showReminderPopup(reminder);
+      sentKeys.add(reminder.key);
+    });
+    saveStoredData(STORAGE_KEYS.sentReminders, Array.from(sentKeys).slice(-500));
+  }
+}
+
+function initSmartNotifications() {
+  const toggle = document.getElementById('notification-toggle');
+  const panel = document.getElementById('notification-panel');
+  if (toggle && panel) {
+    const closePanel = () => {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    };
+    toggle.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    panel.querySelector('.notification-close')?.addEventListener('click', closePanel);
+    document.addEventListener('click', event => {
+      if (!panel.hidden && !event.target.closest('.notification-wrap')) closePanel();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        closePanel();
+        toggle.focus();
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-reminder-setting]').forEach(input => {
+    const setting = input.dataset.reminderSetting;
+    input.checked = getReminderSettings()[setting];
+    input.addEventListener('change', () => {
+      const settings = getReminderSettings();
+      settings[setting] = input.checked;
+      saveStoredData(STORAGE_KEYS.reminderSettings, settings);
+      refreshSmartNotifications();
+    });
+  });
+
+  document.getElementById('request-notification-permission')?.addEventListener('click', () => {
+    if (typeof window.Notification !== 'function' || typeof window.Notification.requestPermission !== 'function') {
+      updateNotificationPermissionStatus();
+      return;
+    }
+    window.Notification.requestPermission().then(permission => {
+      updateNotificationPermissionStatus();
+      showToast(permission === 'granted'
+        ? 'Browser alerts enabled while this page is open.'
+        : 'Browser alert permission was not granted.', permission === 'granted' ? 'success' : 'error');
+    }).catch(error => {
+      console.error('Could not request browser notification permission', error);
+      showToast('Could not request browser alert permission.', 'error');
+    });
+  });
+
+  updateNotificationPermissionStatus();
+  refreshSmartNotifications();
+  window.setInterval(refreshSmartNotifications, 60000);
 }
 
 function initSidebar() {
@@ -266,6 +491,7 @@ function initTasksPage() {
       tasks.unshift({ id: makeId(), title, description, date, priority, completed: false });
     }
     saveStoredData(STORAGE_KEYS.tasks, tasks);
+    refreshSmartNotifications();
     form.reset();
     form.querySelector('[type="submit"]').textContent = 'Add task';
     render();
@@ -284,9 +510,11 @@ function initTasksPage() {
     if (action === 'toggle') {
       task.completed = !task.completed;
       saveStoredData(STORAGE_KEYS.tasks, tasks);
+      refreshSmartNotifications();
       render();
     } else if (action === 'delete') {
       saveStoredData(STORAGE_KEYS.tasks, tasks.filter(item => item.id !== id));
+      refreshSmartNotifications();
       if (editingId === id) {
         editingId = null;
         form.reset();
@@ -373,6 +601,7 @@ function initPlannerPage() {
       items.unshift({ id: makeId(), subject, topic, date, duration, goal, completed: false });
     }
     saveStoredData(STORAGE_KEYS.planner, items);
+    refreshSmartNotifications();
     form.reset();
     form.querySelector('[name="date"]').value = todayString();
     form.querySelector('[type="submit"]').textContent = 'Add study session';
@@ -391,6 +620,7 @@ function initPlannerPage() {
     if (button.dataset.action === 'toggle-plan') item.completed = !item.completed;
     if (button.dataset.action === 'delete-plan') {
       saveStoredData(STORAGE_KEYS.planner, items.filter(entry => entry.id !== id));
+      refreshSmartNotifications();
       render();
       showToast('Study session deleted.');
       return;
@@ -407,6 +637,7 @@ function initPlannerPage() {
       return;
     }
     saveStoredData(STORAGE_KEYS.planner, items);
+    refreshSmartNotifications();
     render();
   });
 
@@ -671,10 +902,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initPlacementPage();
   initAnalyticsPage();
   initAssistantPage();
+  initSmartNotifications();
 
   window.addEventListener('storage', () => {
     updateGlobalProfile();
     renderDashboard();
+    refreshSmartNotifications();
   });
 });
 
