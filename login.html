@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Login</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="auth-page" data-auth-page="login">
+    <main class="auth-shell">
+      <div class="auth-brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>SkillZen AI</h1>
+          <p>Student Companion</p>
+        </div>
+      </div>
+
+      <section class="auth-card">
+        <h2>Welcome back</h2>
+        <p>Sign in to continue to your student dashboard.</p>
+        <div id="auth-success" class="auth-success" role="status" hidden></div>
+        <div id="auth-error" class="auth-error" role="alert"></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Sign in</button>
+          </div>
+        </form>
+
+        <div class="auth-link">
+          New to SkillZen AI? <a href="register.html">Create an account</a>
+        </div>
+      </section>
+    </main>
+    <script src="auth.js"></script>
+  </body>
+</html>

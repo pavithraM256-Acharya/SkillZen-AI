@@ -993,6 +993,128 @@ img { max-width: 100%; display: block; }
   background: rgba(234, 93, 93, 0.96);
 }
 
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(126, 200, 255, 0.24), transparent 24rem),
+    linear-gradient(135deg, #f7f5ff 0%, #edf5ff 100%);
+}
+
+.auth-shell {
+  width: min(460px, 100%);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.auth-brand .brand-mark {
+  flex: 0 0 auto;
+}
+
+.auth-brand h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 1.35rem;
+}
+
+.auth-brand p {
+  margin: 3px 0 0;
+  color: var(--gray-500);
+  font-size: 0.82rem;
+}
+
+.auth-card {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 22px 55px rgba(16, 31, 87, 0.14);
+  padding: 28px;
+}
+
+.auth-card h2 {
+  margin: 0 0 6px;
+  color: var(--gray-700);
+  text-align: center;
+}
+
+.auth-card > p {
+  margin: 0 0 20px;
+  color: var(--gray-500);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.auth-card .field input {
+  background: white;
+  min-height: 46px;
+}
+
+.auth-card .form-actions {
+  display: grid;
+  margin-top: 20px;
+}
+
+.auth-card .btn {
+  width: 100%;
+  min-height: 46px;
+}
+
+.auth-link {
+  margin-top: 16px;
+  color: var(--gray-500);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.auth-link a {
+  color: var(--primary-2);
+  font-weight: 700;
+}
+
+.auth-error {
+  display: none;
+  margin: 0 0 16px;
+  border: 1px solid rgba(234, 93, 93, 0.22);
+  border-radius: 12px;
+  background: rgba(234, 93, 93, 0.08);
+  color: #b23b3b;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.auth-error.show {
+  display: block;
+}
+
+.auth-success {
+  margin: 0 0 16px;
+  border: 1px solid rgba(52, 178, 123, 0.24);
+  border-radius: 12px;
+  background: rgba(52, 178, 123, 0.09);
+  color: #24784f;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.auth-logout {
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--gray-500);
+  cursor: pointer;
+  padding: 5px 0 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .reminder-popups {
   position: fixed;
   right: 24px;

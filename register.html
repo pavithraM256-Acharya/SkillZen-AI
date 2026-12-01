@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillZen AI | Registration</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="auth-page" data-auth-page="register">
+    <main class="auth-shell" style="width:min(520px, 100%);">
+      <div class="auth-brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>SkillZen AI</h1>
+          <p>Student Companion</p>
+        </div>
+      </div>
+
+      <section class="auth-card">
+        <h2>Create an account</h2>
+        <p>Set up your SkillZen AI student profile.</p>
+        <div id="auth-error" class="auth-error" role="alert"></div>
+
+        <form id="register-form">
+          <div class="form-grid">
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="register-name">Full name</label>
+              <input id="register-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="register-email">Email address</label>
+              <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+            </div>
+            <div class="field">
+              <label for="register-password">Password</label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+            </div>
+            <div class="field">
+              <label for="register-confirm-password">Confirm password</label>
+              <input id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Create account</button>
+          </div>
+        </form>
+
+        <div class="auth-link">
+          Already have an account? <a href="login.html">Sign in</a>
+        </div>
+      </section>
+    </main>
+    <script src="auth.js"></script>
+  </body>
+</html>

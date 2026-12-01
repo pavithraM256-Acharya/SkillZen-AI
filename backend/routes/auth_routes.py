@@ -55,7 +55,6 @@ def register():
         return error_response("An account with this email already exists.", 409)
 
     session.clear()
-    session["student_id"] = student_id
     session["csrf_token"] = secrets.token_urlsafe(32)
     return jsonify({"data": {"id": student_id, "name": name, "email": email.lower()}}), 201
 

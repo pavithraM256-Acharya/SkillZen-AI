@@ -1,4 +1,6 @@
 import unittest
+from contextlib import nullcontext
+from unittest.mock import MagicMock, patch
 
 from backend.app import create_app
 
@@ -52,6 +54,29 @@ class RouteRegistrationTestCase(unittest.TestCase):
         response = self.client.get("/api/tasks")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.get_json(), {"error": "Authentication required."})
+
+    @patch("backend.routes.auth_routes.db_cursor")
+    @patch("backend.routes.auth_routes.get_db_connection")
+    def test_registration_does_not_create_authenticated_session(self, get_connection, get_cursor):
+        connection = MagicMock()
+        cursor = MagicMock()
+        cursor.lastrowid = 123
+        get_connection.return_value = nullcontext(connection)
+        get_cursor.return_value = nullcontext(cursor)
+
+        csrf = self.client.get("/api/auth/csrf").get_json()["csrf_token"]
+        response = self.client.post(
+            "/api/auth/register",
+            json={
+                "name": "New Student",
+                "email": "new-student@example.com",
+                "password": "valid-password-123",
+            },
+            headers={"X-CSRF-Token": csrf},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.client.get("/api/auth/me").status_code, 401)
 
 
 if __name__ == "__main__":
