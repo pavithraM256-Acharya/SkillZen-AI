@@ -45,28 +45,43 @@ const SkillZenAuth = (() => {
     return csrfToken;
   }
 
-  async function stateChangingRequest(path, payload) {
+  async function stateChangingRequest(path, payload, method = 'POST') {
     if (!csrfToken) await getCsrfToken();
     let result = await request(path, {
-      method: 'POST',
+      method,
       headers: {
         'Content-Type': 'application/json',
         'X-CSRF-Token': csrfToken
       },
-      body: JSON.stringify(payload)
+      body: payload === undefined ? undefined : JSON.stringify(payload)
     });
     if (!result.ok && result.response.status === 403) {
       await getCsrfToken();
       result = await request(path, {
-        method: 'POST',
+        method,
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-Token': csrfToken
         },
-        body: JSON.stringify(payload)
+        body: payload === undefined ? undefined : JSON.stringify(payload)
       });
     }
     return result;
+  }
+
+  async function apiRequest(path, method = 'GET', payload) {
+    if (method === 'GET' || method === 'HEAD') {
+      return request(path, { method });
+    }
+    return stateChangingRequest(path, payload, method);
+  }
+
+  async function getProfile() {
+    return request('/api/profile');
+  }
+
+  async function saveProfile(profile, method) {
+    return stateChangingRequest('/api/profile', profile, method);
   }
 
   async function getCurrentUser() {
@@ -291,8 +306,10 @@ const SkillZenAuth = (() => {
     }
   }
 
-  return { init };
+  return { init, getProfile, saveProfile, apiRequest };
 })();
+
+window.SkillZenAuth = SkillZenAuth;
 
 document.addEventListener('DOMContentLoaded', () => {
   SkillZenAuth.init();

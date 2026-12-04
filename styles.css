@@ -298,7 +298,10 @@ img { max-width: 100%; display: block; }
 .notification-copy {
   display: grid;
   gap: 3px;
+  flex: 1;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
 .notification-copy strong {
@@ -309,6 +312,31 @@ img { max-width: 100%; display: block; }
   color: var(--gray-500);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
+}
+
+.notification-item.is-read {
+  opacity: 0.72;
+}
+
+.notification-item.is-read .notification-dot {
+  background: var(--gray-300);
+}
+
+.notification-read,
+.notification-mark-all {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+  font-size: 0.72rem;
+}
+
+.notification-read-label {
+  color: var(--gray-500);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.notification-mark-all {
+  margin-top: 8px;
 }
 
 .notification-empty {
@@ -619,6 +647,21 @@ img { max-width: 100%; display: block; }
   font-size: 0.78rem;
 }
 
+.task-overdue,
+.api-status[data-state="error"] {
+  color: var(--danger);
+}
+
+.api-status {
+  margin: 0 0 12px;
+  color: var(--gray-500);
+  font-size: 0.88rem;
+}
+
+.api-status[data-state="success"] {
+  color: var(--success);
+}
+
 .priority-pill {
   display: inline-flex;
   padding: 5px 8px;
@@ -711,6 +754,24 @@ img { max-width: 100%; display: block; }
 
 .form-card {
   padding: 18px;
+}
+
+.profile-status {
+  min-height: 1.25em;
+  margin: 0 0 12px;
+  color: var(--gray-500);
+}
+
+.profile-status[data-state="success"] {
+  color: var(--success);
+}
+
+.profile-status[data-state="error"] {
+  color: var(--danger);
+}
+
+.profile-retry {
+  margin-bottom: 12px;
 }
 
 .form-grid {

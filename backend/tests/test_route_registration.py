@@ -1,3 +1,4 @@
+import json
 import unittest
 from contextlib import nullcontext
 from unittest.mock import MagicMock, patch
@@ -54,6 +55,89 @@ class RouteRegistrationTestCase(unittest.TestCase):
         response = self.client.get("/api/tasks")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.get_json(), {"error": "Authentication required."})
+
+    @patch("backend.routes.profile_routes.db_cursor")
+    @patch("backend.routes.profile_routes.get_db_connection")
+    def test_profile_loading_uses_authenticated_student_id(self, get_connection, get_cursor):
+        connection = MagicMock()
+        cursor = MagicMock()
+        cursor.fetchone.return_value = {
+            "id": 123,
+            "name": "Profile Student",
+            "email": "profile-student@example.com",
+            "college": "SkillZen College",
+            "degree": "BTech",
+            "department": "Computer Science",
+            "semester": "5",
+            "study_time": "2 hours daily",
+            "career_goal": "Software Engineer",
+            "technical_skills": ["Python", "SQL"],
+            "interests": ["AI"],
+        }
+        get_connection.return_value = nullcontext(connection)
+        get_cursor.return_value = nullcontext(cursor)
+        with self.client.session_transaction() as student_session:
+            student_session["student_id"] = 123
+
+        response = self.client.get("/api/profile")
+
+        self.assertEqual(response.status_code, 200)
+        profile = response.get_json()["data"]
+        self.assertEqual(profile["study_time"], "2 hours daily")
+        self.assertEqual(profile["career_goal"], "Software Engineer")
+        self.assertEqual(profile["technical_skills"], ["Python", "SQL"])
+        cursor.execute.assert_called_once()
+        self.assertIn("WHERE s.id = %s", cursor.execute.call_args[0][0])
+        self.assertEqual(cursor.execute.call_args[0][1], (123,))
+
+    def test_profile_creation_and_update_map_fields_and_use_session_owner(self):
+        payload = {
+            "name": "Updated Student",
+            "email": "not-used@example.com",
+            "student_id": 999,
+            "college": "SkillZen College",
+            "degree": "BTech",
+            "department": "Computer Science",
+            "semester": "6",
+            "study_time": "3 hours daily",
+            "career_goal": "Data Scientist",
+            "technical_skills": ["Python", "SQL"],
+            "interests": ["AI", "Data"],
+        }
+
+        for method in ("post", "put"):
+            with self.subTest(method=method):
+                connection = MagicMock()
+                cursor = MagicMock()
+                get_connection = patch(
+                    "backend.routes.profile_routes.get_db_connection",
+                    return_value=nullcontext(connection),
+                )
+                get_cursor = patch(
+                    "backend.routes.profile_routes.db_cursor",
+                    return_value=nullcontext(cursor),
+                )
+                with get_connection, get_cursor:
+                    with self.client.session_transaction() as student_session:
+                        student_session["student_id"] = 123
+                        student_session["csrf_token"] = "profile-csrf-token"
+
+                    response = getattr(self.client, method)(
+                        "/api/profile",
+                        json=payload,
+                        headers={"X-CSRF-Token": "profile-csrf-token"},
+                    )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(cursor.execute.call_count, 2)
+                self.assertEqual(cursor.execute.call_args_list[0][0][1], ("Updated Student", 123))
+                saved_profile = cursor.execute.call_args_list[1][0][1]
+                self.assertEqual(saved_profile[0], 123)
+                self.assertEqual(saved_profile[5], "3 hours daily")
+                self.assertEqual(saved_profile[6], "Data Scientist")
+                self.assertEqual(json.loads(saved_profile[7]), ["Python", "SQL"])
+                self.assertEqual(json.loads(saved_profile[8]), ["AI", "Data"])
+                connection.commit.assert_called_once()
 
     @patch("backend.routes.auth_routes.db_cursor")
     @patch("backend.routes.auth_routes.get_db_connection")

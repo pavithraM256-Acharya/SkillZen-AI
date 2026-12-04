@@ -98,6 +98,8 @@
               <div class="panel-header">
                 <h3>Edit Profile</h3>
               </div>
+              <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
+              <button id="profile-retry" class="btn btn-secondary profile-retry" type="button" hidden>Try loading again</button>
               <form id="profile-form">
                 <div class="form-grid">
                   <div class="field">
@@ -105,8 +107,8 @@
                     <input id="name" name="name" type="text" required />
                   </div>
                   <div class="field">
-                    <label for="email">Email address</label>
-                    <input id="email" name="email" type="email" />
+                    <label for="email">Email address (account email)</label>
+                    <input id="email" name="email" type="email" readonly />
                   </div>
                   <div class="field">
                     <label for="college">College</label>
