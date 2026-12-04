@@ -10,7 +10,9 @@ from werkzeug.exceptions import HTTPException
 from backend.config import Config
 from backend.database import get_db_connection
 from backend.routes.analytics_routes import analytics_bp
+from backend.routes.assistant_routes import assistant_bp
 from backend.routes.auth_routes import auth_bp
+from backend.routes.career_routes import career_bp
 from backend.routes.internship_routes import internships_bp
 from backend.routes.notification_routes import notifications_bp
 from backend.routes.placement_routes import placement_bp
@@ -41,6 +43,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     api_blueprints = (
         (auth_bp, "/api/auth"),
+        (assistant_bp, "/api/assistant"),
         (profile_bp, "/api/profile"),
         (tasks_bp, "/api/tasks"),
         (planner_bp, "/api/planner"),
@@ -49,6 +52,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         (placement_bp, "/api/placement"),
         (notifications_bp, "/api/notifications"),
         (analytics_bp, "/api/analytics"),
+        (career_bp, "/api/career"),
     )
     for blueprint, url_prefix in api_blueprints:
         app.register_blueprint(blueprint, url_prefix=url_prefix)
@@ -71,13 +75,29 @@ def create_app(test_config: dict | None = None) -> Flask:
                     cursor.fetchone()
         except mysql.connector.Error:
             app.logger.exception("Database health check failed.")
-            return jsonify({"status": "unavailable", "database": "unavailable"}), 503
+            return jsonify(
+                {
+                    "status": "unavailable",
+                    "database": "unavailable",
+                    "error": (
+                        "The database health check failed. Verify that MySQL is running "
+                        "and the MYSQL_* settings in .env are correct."
+                    ),
+                }
+            ), 503
         return jsonify({"status": "ok", "database": "connected"}), 200
 
     @app.errorhandler(mysql.connector.Error)
     def handle_database_error(error):
         app.logger.exception("A database operation failed.", exc_info=error)
-        return jsonify({"error": "The database operation could not be completed."}), 503
+        return jsonify(
+            {
+                "error": (
+                    "A database error prevented this request. Verify that MySQL is running "
+                    "and the MYSQL_* settings in .env are correct."
+                )
+            }
+        ), 503
 
     @app.errorhandler(404)
     def handle_not_found(_error):

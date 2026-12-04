@@ -22,6 +22,7 @@ def _bool_environment(name: str, default: bool) -> bool:
 class Config:
     APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = _bool_environment("SESSION_COOKIE_SECURE", False)

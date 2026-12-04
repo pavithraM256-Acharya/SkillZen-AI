@@ -1,0 +1,111 @@
+source,degree,department,technical_skills,interests,career_domain
+synthetic_demo,BTech,Computer Science,"Python, Java, data structures, algorithms, Git","building web applications, mobile apps, software engineering",Software Development
+synthetic_demo,BSc,Information Technology,"JavaScript, HTML, CSS, React, APIs","frontend development, interactive websites, application design",Software Development
+synthetic_demo,BTech,Information Science,"C++, problem solving, algorithms, Git","backend systems, scalable software, coding projects",Software Development
+synthetic_demo,Diploma,Computer Engineering,"Java, SQL, REST APIs, debugging","enterprise applications, software testing, backend development",Software Development
+synthetic_demo,BCA,Computer Applications,"Python, JavaScript, HTML, CSS","full stack development, web products, coding",Software Development
+synthetic_demo,BTech,Electronics and Communication,"C++, embedded programming, Python, Git","software tools, automation, application development",Software Development
+synthetic_demo,BSc,Computer Science,"Kotlin, Java, Android, APIs","mobile application development, app interfaces, software",Software Development
+synthetic_demo,BTech,Information Technology,"C#, databases, object oriented programming","desktop applications, software architecture, coding",Software Development
+synthetic_demo,BCA,Information Technology,"PHP, JavaScript, SQL, web frameworks","web development, e-commerce platforms, application building",Software Development
+synthetic_demo,BTech,Computer Science,"Go, Python, Linux, algorithms","distributed systems, backend engineering, software products",Software Development
+synthetic_demo,BSc,Mathematics,"Python, Java, testing, version control","programming, developer tools, software quality",Software Development
+synthetic_demo,BTech,Computer Engineering,"TypeScript, React, Node.js, APIs","web apps, full stack engineering, software development",Software Development
+synthetic_demo,BTech,Data Science,"Python, pandas, SQL, statistics","data analysis, machine learning, predictive models",Data Science & AI
+synthetic_demo,BSc,Statistics,"R, Python, probability, data visualization","statistical analysis, research data, forecasting",Data Science & AI
+synthetic_demo,MSc,Mathematics,"Python, linear algebra, machine learning, NumPy","artificial intelligence, deep learning, model development",Data Science & AI
+synthetic_demo,BTech,Computer Science,"SQL, Python, scikit learn, data cleaning","data science, business insights, predictive analytics",Data Science & AI
+synthetic_demo,BSc,Computer Applications,"Pandas, visualization, statistics, Python","data storytelling, analytics dashboards, discovering trends",Data Science & AI
+synthetic_demo,BTech,Information Technology,"TensorFlow, Python, neural networks, SQL","AI applications, computer vision, intelligent systems",Data Science & AI
+synthetic_demo,BSc,Physics,"Python, statistics, data modeling, spreadsheets","scientific computing, quantitative research, data analysis",Data Science & AI
+synthetic_demo,BTech,Artificial Intelligence,"machine learning, deep learning, Python, NLP","language models, AI research, intelligent products",Data Science & AI
+synthetic_demo,BBA,Business Analytics,"SQL, Power BI, Excel, statistics","business intelligence, customer analytics, decision support",Data Science & AI
+synthetic_demo,BTech,Computer Science,"data mining, Python, databases, visualization","big data, recommendation systems, analytics",Data Science & AI
+synthetic_demo,BSc,Information Science,"R, regression, Tableau, data preparation","market research, statistical learning, data insights",Data Science & AI
+synthetic_demo,MCA,Computer Science,"Python, machine learning, scikit learn, SQL","predictive analytics, AI engineering, data products",Data Science & AI
+synthetic_demo,BTech,Cybersecurity,"Linux, networking, ethical hacking, Python","penetration testing, digital security, vulnerability research",Cybersecurity
+synthetic_demo,BSc,Information Security,"network protocols, firewalls, threat analysis","incident response, protecting systems, cyber defense",Cybersecurity
+synthetic_demo,BTech,Information Technology,"cryptography, Linux, security audits, scripting","secure infrastructure, privacy, security operations",Cybersecurity
+synthetic_demo,Diploma,Computer Networking,"Wireshark, TCP/IP, firewalls, Linux","network defense, threat monitoring, incident handling",Cybersecurity
+synthetic_demo,BSc,Computer Science,"ethical hacking, Kali Linux, Python, web security","penetration testing, application security, cyber threats",Cybersecurity
+synthetic_demo,BTech,Electronics and Communication,"embedded security, cryptography, C, network security","secure devices, IoT security, risk analysis",Cybersecurity
+synthetic_demo,MSc,Information Security,"digital forensics, log analysis, incident response","forensic investigation, cybercrime, evidence analysis",Cybersecurity
+synthetic_demo,BTech,Computer Engineering,"cloud security, Linux, identity access, scripting","cloud defense, security engineering, access control",Cybersecurity
+synthetic_demo,BSc,Information Technology,"SIEM, networking, threat intelligence, Python","security monitoring, threat hunting, cyber defense",Cybersecurity
+synthetic_demo,BTech,Computer Science,"secure coding, OWASP, penetration testing, Git","application vulnerabilities, secure software, risk reduction",Cybersecurity
+synthetic_demo,BCA,Computer Applications,"networking, encryption, malware analysis, Linux","malware research, endpoint defense, information security",Cybersecurity
+synthetic_demo,BSc,Mathematics,"cryptography, Python, security testing, algorithms","encryption, privacy engineering, cyber security",Cybersecurity
+synthetic_demo,BA,Design,"Figma, wireframing, prototyping, visual design","user experience, interface design, accessible products",UI/UX Design
+synthetic_demo,BDes,Interaction Design,"Figma, usability testing, journey mapping, prototyping","user research, interaction patterns, inclusive design",UI/UX Design
+synthetic_demo,BSc,Multimedia Design,"Adobe XD, typography, color theory, visual design","digital products, creative interfaces, visual storytelling",UI/UX Design
+synthetic_demo,BTech,Computer Science,"HTML, CSS, Figma, responsive design","frontend experience, accessible websites, interface usability",UI/UX Design
+synthetic_demo,BA,Psychology,"user interviews, research methods, prototyping, Figma","human behavior, usability research, user centered design",UI/UX Design
+synthetic_demo,BDes,Communication Design,"Illustrator, Figma, layout, design systems","visual communication, product interfaces, brand experience",UI/UX Design
+synthetic_demo,BSc,Information Technology,"Figma, accessibility testing, CSS, user testing","inclusive interfaces, usability, web experience design",UI/UX Design
+synthetic_demo,Diploma,Graphic Design,"Adobe Photoshop, typography, wireframes, color","visual design, mobile interfaces, creative technology",UI/UX Design
+synthetic_demo,BDes,Product Design,"prototyping, Figma, sketching, usability testing","product experience, design thinking, user research",UI/UX Design
+synthetic_demo,BA,Human Computer Interaction,"interaction design, accessibility, research, prototyping","human computer interaction, usability, digital experiences",UI/UX Design
+synthetic_demo,BSc,Computer Applications,"CSS, design systems, Figma, responsive layouts","interface consistency, web accessibility, user experience",UI/UX Design
+synthetic_demo,BDes,Digital Media,"visual design, Figma, animation, prototyping","creative applications, interaction patterns, digital products",UI/UX Design
+synthetic_demo,BBA,Business Administration,"Agile, Scrum, communication, project planning","product strategy, team leadership, business goals",Product & Project Management
+synthetic_demo,BA,Management Studies,"roadmaps, stakeholder communication, documentation","product management, customer needs, prioritization",Product & Project Management
+synthetic_demo,MBA,Project Management,"risk tracking, scheduling, budgeting, Agile","project delivery, team coordination, operational planning",Product & Project Management
+synthetic_demo,BBA,Entrepreneurship,"market research, presentations, leadership, planning","startups, product launches, business growth",Product & Project Management
+synthetic_demo,BSc,Information Technology,"Scrum, Jira, requirements gathering, communication","technology projects, delivery coordination, stakeholder needs",Product & Project Management
+synthetic_demo,BA,Economics,"business analysis, Excel, presentations, planning","business strategy, market opportunities, product decisions",Product & Project Management
+synthetic_demo,BBA,Marketing,"customer research, communication, roadmap planning","customer experience, product positioning, growth strategy",Product & Project Management
+synthetic_demo,BTech,Computer Science,"Agile, documentation, teamwork, issue tracking","software delivery, sprint planning, cross functional teams",Product & Project Management
+synthetic_demo,BBA,Operations Management,"process mapping, scheduling, leadership, reporting","operations, process improvement, project execution",Product & Project Management
+synthetic_demo,MSc,Information Systems,"requirements analysis, stakeholder interviews, Scrum","enterprise products, business processes, product planning",Product & Project Management
+synthetic_demo,BA,Communications,"facilitation, presentations, planning, negotiation","team collaboration, organizational projects, communication strategy",Product & Project Management
+synthetic_demo,BBA,Finance,"budgeting, data analysis, Excel, project tracking","business planning, product investment, portfolio decisions",Product & Project Management
+synthetic_demo,BEng,Software Engineering,"Rust, Git, algorithms, automated testing","open source software, systems programming, developer tools",Software Development
+synthetic_demo,BSc,Computer Science,"Swift, iOS development, APIs, debugging","mobile apps, software products, application engineering",Software Development
+synthetic_demo,MCA,Information Technology,"Java, Spring, SQL, object oriented design","backend services, enterprise software, API development",Software Development
+synthetic_demo,BTech,Computer Engineering,"C, C++, data structures, Linux","systems software, programming, performance optimization",Software Development
+synthetic_demo,BCA,Computer Applications,"React, TypeScript, CSS, web APIs","interactive web applications, frontend engineering, user interfaces",Software Development
+synthetic_demo,BSc,Information Systems,"Python, Django, PostgreSQL, testing","web platforms, software design, product engineering",Software Development
+synthetic_demo,BTech,Information Science,"Java, DSA, object oriented programming, Git","coding interviews, software development, application architecture",Software Development
+synthetic_demo,Diploma,Software Development,"JavaScript, Node.js, REST, SQL","server applications, web services, backend software",Software Development
+synthetic_demo,BTech,Computer Science,"Kotlin, Android Studio, APIs, testing","android apps, mobile software, application features",Software Development
+synthetic_demo,BSc,Computer Applications,"PHP, Laravel, MySQL, HTML","websites, full stack applications, software projects",Software Development
+synthetic_demo,BTech,Data Engineering,"Python, SQL, pandas, exploratory analysis","data insights, statistical modeling, machine learning",Data Science & AI
+synthetic_demo,BSc,Applied Mathematics,"R, probability, regression, visualization","statistical research, quantitative analysis, forecasting",Data Science & AI
+synthetic_demo,MSc,Statistics,"Python, NumPy, machine learning, data cleaning","predictive modeling, data science, analytical research",Data Science & AI
+synthetic_demo,BTech,Artificial Intelligence,"PyTorch, neural networks, Python, computer vision","deep learning, AI research, image recognition",Data Science & AI
+synthetic_demo,BSc,Economics,"Econometrics, R, statistics, data visualization","economic forecasting, quantitative insights, policy research",Data Science & AI
+synthetic_demo,BTech,Computer Science,"SQL, machine learning, feature engineering, Python","recommendation systems, predictive analytics, AI products",Data Science & AI
+synthetic_demo,BBA,Business Analytics,"Power BI, SQL, Excel, reporting","business intelligence, performance insights, customer data",Data Science & AI
+synthetic_demo,BSc,Physics,"MATLAB, Python, statistical analysis, data modeling","scientific data, simulation, computational research",Data Science & AI
+synthetic_demo,MCA,Data Science,"Python, NLP, machine learning, data mining","text analytics, artificial intelligence, language processing",Data Science & AI
+synthetic_demo,BTech,Information Technology,"Tableau, SQL, statistics, data preparation","analytics dashboards, business trends, data visualization",Data Science & AI
+synthetic_demo,BTech,Network Security,"Linux, packet analysis, firewalls, threat detection","network security, monitoring attacks, cyber defense",Cybersecurity
+synthetic_demo,BSc,Computer Science,"OWASP, web security, ethical hacking, Python","application penetration tests, vulnerability assessment, security",Cybersecurity
+synthetic_demo,BTech,Information Security,"incident response, SIEM, log analysis, networking","security operations, threat hunting, breach response",Cybersecurity
+synthetic_demo,Diploma,Network Engineering,"TCP/IP, routing, Wireshark, firewall configuration","secure networks, infrastructure defense, cyber threats",Cybersecurity
+synthetic_demo,BSc,Digital Forensics,"forensic tools, Linux, evidence handling, malware analysis","digital investigations, cybercrime, incident evidence",Cybersecurity
+synthetic_demo,MSc,Computer Science,"cryptography, Python, secure coding, authentication","privacy protection, encryption, application security",Cybersecurity
+synthetic_demo,BTech,Cloud Computing,"cloud security, identity management, Linux, auditing","cloud infrastructure defense, access control, cyber security",Cybersecurity
+synthetic_demo,BSc,Information Technology,"vulnerability scanning, network protocols, Python, security testing","penetration testing, risk analysis, threat prevention",Cybersecurity
+synthetic_demo,BTech,Electronics,"IoT security, C, embedded systems, cryptography","device protection, secure hardware, connected systems",Cybersecurity
+synthetic_demo,BCA,Computer Applications,"malware analysis, Linux, networking, scripting","endpoint protection, threat research, information security",Cybersecurity
+synthetic_demo,BDes,Visual Communication,"Figma, sketching, typography, design systems","visual interfaces, digital branding, product experience",UI/UX Design
+synthetic_demo,BA,Human Computer Interaction,"user research, wireframing, accessibility, Figma","usability studies, human centered products, inclusive design",UI/UX Design
+synthetic_demo,BSc,Digital Design,"Adobe XD, prototyping, color theory, layout","mobile interface design, visual storytelling, user journeys",UI/UX Design
+synthetic_demo,BDes,Interaction Design,"Figma, interaction patterns, usability testing, prototyping","interactive products, user flows, accessible experiences",UI/UX Design
+synthetic_demo,BA,Psychology,"interviews, research synthesis, information architecture, wireframes","user behavior, experience research, product usability",UI/UX Design
+synthetic_demo,BTech,Information Science,"CSS, responsive design, Figma, accessibility","web interface design, accessible experiences, usability",UI/UX Design
+synthetic_demo,Diploma,Graphic Design,"Illustrator, Photoshop, typography, visual hierarchy","creative interfaces, digital products, visual design",UI/UX Design
+synthetic_demo,BSc,Multimedia,"motion design, Figma, prototyping, color","animation interfaces, mobile experiences, interaction design",UI/UX Design
+synthetic_demo,BDes,Product Design,"sketching, usability testing, Figma, design thinking","product discovery, user needs, experience design",UI/UX Design
+synthetic_demo,BA,Communication Design,"layout, typography, wireframes, prototyping","content experiences, interface design, digital accessibility",UI/UX Design
+synthetic_demo,BBA,Product Management,"roadmaps, market research, prioritization, presentations","product strategy, customer problems, product launches",Product & Project Management
+synthetic_demo,MBA,Operations Management,"Agile, scheduling, budgeting, risk management","project delivery, process improvement, team coordination",Product & Project Management
+synthetic_demo,BA,Management,"stakeholder interviews, documentation, communication, planning","business requirements, product development, team collaboration",Product & Project Management
+synthetic_demo,BBA,Entrepreneurship,"market analysis, leadership, presentations, planning","startup products, business growth, product strategy",Product & Project Management
+synthetic_demo,BTech,Information Technology,"Jira, Scrum, requirements, issue tracking","sprint delivery, software teams, project coordination",Product & Project Management
+synthetic_demo,BSc,Economics,"business analysis, Excel, budgeting, reporting","market strategy, business planning, product decisions",Product & Project Management
+synthetic_demo,BBA,Marketing,"customer research, roadmap planning, communication, analytics","customer needs, product positioning, growth strategy",Product & Project Management
+synthetic_demo,BTech,Computer Science,"Agile, teamwork, technical documentation, planning","software projects, sprint planning, delivery management",Product & Project Management
+synthetic_demo,BA,Communications,"facilitation, negotiation, presentations, scheduling","cross functional teams, organizational change, project delivery",Product & Project Management
+synthetic_demo,MSc,Information Systems,"requirements analysis, stakeholder mapping, Scrum, documentation","enterprise products, business processes, product planning",Product & Project Management

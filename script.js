@@ -1166,42 +1166,183 @@ function initAssistantPage() {
   const input = document.getElementById('assistant-input');
   const chat = document.getElementById('assistant-chat');
   if (!form || !input || !chat) return;
+  const careerButton = document.getElementById('predict-career');
+  const careerStatus = document.getElementById('career-prediction-status');
+  const careerResult = document.getElementById('career-prediction-result');
+  const chatStatus = document.getElementById('assistant-chat-status');
+  const retryButton = document.getElementById('assistant-retry');
+  const sendButton = form.querySelector('button[type="submit"]');
+  const clearButton = document.getElementById('clear-chat');
+  const maximumMessageLength = 4000;
+  let messages = [];
+  let isSending = false;
+  let isBusy = false;
+  let historyLoaded = false;
+  let pendingMessage = null;
+
+  const setChatStatus = (message, state = '') => {
+    if (!chatStatus) return;
+    chatStatus.textContent = message;
+    chatStatus.dataset.state = state;
+    chatStatus.hidden = !message;
+  };
+
+  const setBusy = busy => {
+    isBusy = busy;
+    input.disabled = busy || !historyLoaded;
+    if (sendButton) sendButton.disabled = busy || !historyLoaded;
+    if (clearButton) clearButton.disabled = busy || !historyLoaded;
+    document.querySelectorAll('.suggestion-tag').forEach(button => {
+      button.disabled = busy || !historyLoaded;
+    });
+  };
+
+  const assistantErrorMessage = (error, fallback) => {
+    const message = error?.message || '';
+    if (error?.name === 'AbortError') {
+      return 'The assistant request timed out. Check your connection and try again.';
+    }
+    if (/failed to fetch|networkerror|load failed/i.test(message)) {
+      return 'Could not reach the SkillZen API. Check that Flask is running and try again.';
+    }
+    return message || fallback;
+  };
+
+  careerButton?.addEventListener('click', async () => {
+    careerButton.disabled = true;
+    careerStatus.textContent = 'Analyzing your saved profile and skills...';
+    careerResult.hidden = true;
+    try {
+      const prediction = await apiRequest('/api/career/predict');
+      document.getElementById('career-prediction-domain').textContent = prediction.predicted_domain;
+      document.getElementById('career-prediction-probability').textContent =
+        `Highest model estimate: ${Math.round(prediction.probability * 100)}%`;
+      document.getElementById('career-prediction-options').innerHTML =
+        prediction.probabilities.slice(0, 3).map(option => `
+          <li>${escapeHtml(option.domain)}: ${Math.round(option.probability * 100)}%</li>
+        `).join('');
+      document.getElementById('career-prediction-notice').textContent = prediction.notice;
+      careerStatus.textContent = '';
+      careerResult.hidden = false;
+    } catch (error) {
+      careerStatus.textContent = error.message || 'Could not generate a career prediction.';
+    } finally {
+      careerButton.disabled = false;
+    }
+  });
 
   const render = () => {
-    const messages = getStoredData(STORAGE_KEYS.chat);
-    chat.innerHTML = messages.length ? messages.map(message => `
-      <div class="chat-message ${message.sender === 'user' ? 'user' : 'bot'}">
-        <span class="author">${message.sender === 'user' ? 'You' : 'SkillZen AI'}</span>
-        <div>${escapeHtml(message.text)}</div>
-      </div>
-    `).join('') : '<div class="empty-state">No conversation yet. Messages are stored locally.</div>';
+    const visibleMessages = pendingMessage ? [...messages, pendingMessage] : messages;
+    chat.innerHTML = visibleMessages.length ? visibleMessages.map(message => {
+      const isUser = message.role === 'user';
+      return `
+        <div class="chat-message ${isUser ? 'user' : 'bot'}">
+          <span class="author">${isUser ? 'You' : 'SkillZen AI'}</span>
+          <div class="message-text">${escapeHtml(typeof message.content === 'string' ? message.content : '')}</div>
+        </div>
+      `;
+    }).join('') : '<div class="empty-state">No conversation yet. Ask a question to get started.</div>';
+    if (isSending) {
+      chat.insertAdjacentHTML('beforeend', `
+        <div class="chat-message bot assistant-thinking" role="status">
+          <span class="author">SkillZen AI</span>
+          <div class="message-text">Thinking...</div>
+        </div>
+      `);
+    }
     chat.scrollTop = chat.scrollHeight;
   };
 
-  form.addEventListener('submit', event => {
+  const loadHistory = async () => {
+    if (retryButton) retryButton.hidden = true;
+    setChatStatus('Loading your conversation...', 'loading');
+    setBusy(true);
+    try {
+      const result = await apiRequest('/api/assistant/history');
+      messages = Array.isArray(result?.messages) ? result.messages : [];
+      historyLoaded = true;
+      setChatStatus('');
+      render();
+    } catch (error) {
+      setChatStatus(
+        assistantErrorMessage(error, 'Could not load your conversation.'),
+        'error'
+      );
+      if (retryButton) retryButton.hidden = false;
+    } finally {
+      if (historyLoaded) setBusy(false);
+    }
+  };
+
+  retryButton?.addEventListener('click', loadHistory);
+
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (isBusy || !historyLoaded) return;
     const text = input.value.trim();
     if (!text) {
-      showToast('Type a question before sending.', 'error');
+      setChatStatus('Type a question before sending.', 'error');
       return;
     }
-    const messages = getStoredData(STORAGE_KEYS.chat);
-    messages.push({ sender: 'user', text, timestamp: new Date().toISOString() });
-    saveStoredData(STORAGE_KEYS.chat, messages);
-    input.value = '';
+    if (text.length > maximumMessageLength) {
+      setChatStatus(`Keep your message to ${maximumMessageLength} characters or fewer.`, 'error');
+      return;
+    }
+
+    pendingMessage = { role: 'user', content: text };
+    isSending = true;
+    setBusy(true);
+    setChatStatus('SkillZen AI is preparing a response...', 'loading');
     render();
+    try {
+      const result = await apiRequest('/api/assistant/chat', 'POST', { message: text });
+      if (!Array.isArray(result?.messages)) {
+        throw new Error('The assistant returned an invalid response. Please try again.');
+      }
+      messages.push(...result.messages);
+      input.value = '';
+      setChatStatus('');
+      render();
+    } catch (error) {
+      setChatStatus(
+        assistantErrorMessage(error, 'The assistant is unavailable. Please try again.'),
+        'error'
+      );
+    } finally {
+      pendingMessage = null;
+      isSending = false;
+      setBusy(false);
+      render();
+    }
   });
 
-  document.getElementById('clear-chat')?.addEventListener('click', () => {
-    saveStoredData(STORAGE_KEYS.chat, []);
-    render();
-    showToast('Conversation cleared.');
+  clearButton?.addEventListener('click', async () => {
+    if (isBusy || !historyLoaded) return;
+    if (!window.confirm('Clear your saved SkillZen AI conversation?')) return;
+    setBusy(true);
+    setChatStatus('Clearing your conversation...', 'loading');
+    try {
+      await apiRequest('/api/assistant/history', 'DELETE');
+      saveStoredData(STORAGE_KEYS.chat, []);
+      messages = [];
+      render();
+      setChatStatus('Conversation cleared.', 'success');
+    } catch (error) {
+      setChatStatus(
+        assistantErrorMessage(error, 'Could not clear your conversation.'),
+        'error'
+      );
+    } finally {
+      setBusy(false);
+    }
   });
   document.querySelectorAll('.suggestion-tag').forEach(button => button.addEventListener('click', () => {
+    if (isBusy || !historyLoaded) return;
     input.value = button.dataset.prompt || button.textContent.trim();
     input.focus();
   }));
   render();
+  loadHistory();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

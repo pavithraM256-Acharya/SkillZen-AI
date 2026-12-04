@@ -29,6 +29,8 @@ class RouteRegistrationTestCase(unittest.TestCase):
             "/api/auth/csrf",
             "/api/auth/register",
             "/api/auth/login",
+            "/api/assistant/chat",
+            "/api/assistant/history",
             "/api/profile",
             "/api/tasks",
             "/api/tasks/<int:task_id>",
@@ -43,6 +45,7 @@ class RouteRegistrationTestCase(unittest.TestCase):
             "/api/notifications",
             "/api/notifications/<int:notification_id>",
             "/api/analytics/dashboard",
+            "/api/career/predict",
         }
         self.assertTrue(expected.issubset(rules))
 

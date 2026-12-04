@@ -58,9 +58,24 @@
           <div class="page-header">
             <div>
               <h2>AI Study and Career Assistant</h2>
-              <p>Local chat interface prepared for future AI API integration.</p>
+              <p>Ask academic, study-planning, skills, internship, placement, and career questions. Career predictions are estimates, not guarantees.</p>
             </div>
           </div>
+
+          <article class="card panel career-prediction-panel">
+            <div class="panel-header">
+              <h3>Career domain prediction</h3>
+            </div>
+            <p>Get an informational career-domain estimate using your profile and tracked skills.</p>
+            <button id="predict-career" class="btn btn-primary" type="button">Predict from my profile</button>
+            <p id="career-prediction-status" role="status" aria-live="polite"></p>
+            <div id="career-prediction-result" class="career-prediction-result" hidden>
+              <h4 id="career-prediction-domain"></h4>
+              <p id="career-prediction-probability"></p>
+              <ul id="career-prediction-options"></ul>
+              <p id="career-prediction-notice" class="career-prediction-notice"></p>
+            </div>
+          </article>
 
           <article class="card panel">
             <div class="panel-header">
@@ -74,14 +89,17 @@
               <button class="suggestion-tag" data-prompt="Help me plan my study week" type="button">Help me plan my study week</button>
             </div>
 
-            <div id="assistant-chat" class="chat-box" style="margin-top:18px;"></div>
+            <div id="assistant-chat" class="chat-box" style="margin-top:18px;" role="log" aria-live="polite" aria-label="Conversation"></div>
+            <p id="assistant-chat-status" class="api-status" role="status" aria-live="polite" hidden></p>
+            <button id="assistant-retry" class="btn btn-secondary" type="button" hidden>Retry loading conversation</button>
 
             <form id="assistant-form" style="margin-top:18px;">
               <div class="chat-input-row">
-                <input id="assistant-input" type="text" placeholder="Type your message..." />
+                <input id="assistant-input" type="text" maxlength="4000" autocomplete="off" placeholder="Type your message..." aria-label="Message to SkillZen AI" />
                 <button class="btn btn-primary" type="submit">Send</button>
               </div>
             </form>
+            <p class="assistant-privacy-note">Your question and relevant saved study/career details are sent to Google Gemini to generate a reply. Do not include passwords, API keys, or authentication tokens. Google may use free-tier prompts to improve its products; its free-tier data-use terms and quotas apply.</p>
           </article>
         </div>
       </main>

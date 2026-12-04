@@ -979,6 +979,22 @@ img { max-width: 100%; display: block; }
   color: var(--gray-500);
 }
 
+.chat-message .message-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.assistant-thinking {
+  opacity: 0.72;
+}
+
+.assistant-privacy-note {
+  margin: 12px 0 0;
+  color: var(--gray-500);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
 .chat-input-row {
   display: flex;
   gap: 10px;

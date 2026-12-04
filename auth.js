@@ -2,6 +2,7 @@ const SkillZenAuth = (() => {
   const backendHost = window.location.hostname || '127.0.0.1';
   const API_BASE = `http://${backendHost}:5000`;
   const REQUEST_TIMEOUT_MS = 10000;
+  const ASSISTANT_TIMEOUT_MS = 90000;
   let csrfToken = null;
   let currentUser = null;
 
@@ -22,7 +23,8 @@ const SkillZenAuth = (() => {
 
   async function request(path, options = {}) {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timeoutMs = path === '/api/assistant/chat' ? ASSISTANT_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(`${API_BASE}${path}`, {
         ...options,
