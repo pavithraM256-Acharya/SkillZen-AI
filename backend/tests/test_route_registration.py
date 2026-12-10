@@ -37,6 +37,7 @@ class RouteRegistrationTestCase(unittest.TestCase):
             "/api/planner",
             "/api/planner/<int:session_id>",
             "/api/skills",
+            "/api/skills/explorer",
             "/api/skills/<int:student_skill_id>",
             "/api/internships",
             "/api/internships/<int:internship_id>",

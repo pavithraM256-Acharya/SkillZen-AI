@@ -3,22 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('skillzen_theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
     <title>SkillZen AI | Login</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="auth-page" data-auth-page="login">
-    <main class="auth-shell">
-      <div class="auth-brand">
-        <div class="brand-mark">S</div>
-        <div>
-          <h1>SkillZen AI</h1>
-          <p>Student Companion</p>
+    <main class="auth-shell auth-shell-split">
+      <section class="auth-showcase" aria-label="SkillZen AI overview">
+        <a class="auth-brand" href="login.html">
+          <span class="brand-mark">S</span>
+          <span>
+            <strong>SkillZen AI</strong>
+            <small>Learn smarter. Grow stronger.</small>
+          </span>
+        </a>
+        <div class="auth-showcase-copy">
+          <span class="auth-eyebrow">Student productivity & career companion</span>
+          <h1>Turn your study goals into a clear career path.</h1>
+          <p>Plan focused study sessions, build in-demand skills and stay ready for internships and placements.</p>
+          <div class="auth-feature-row">
+            <span><b>01</b> Plan</span>
+            <span><b>02</b> Learn</span>
+            <span><b>03</b> Grow</span>
+          </div>
         </div>
-      </div>
+        <div class="auth-showcase-orbit" aria-hidden="true">
+          <span class="orbit-ring ring-one"></span>
+          <span class="orbit-ring ring-two"></span>
+          <span class="orbit-core">S</span>
+        </div>
+      </section>
 
-      <section class="auth-card">
-        <h2>Welcome back</h2>
-        <p>Sign in to continue to your student dashboard.</p>
+      <section class="auth-card" aria-labelledby="login-heading">
+        <div class="auth-card-heading">
+          <span class="auth-card-kicker">Welcome back</span>
+          <h2 id="login-heading">Sign in to SkillZen AI</h2>
+          <p>Continue your learning and career journey.</p>
+        </div>
         <div id="auth-success" class="auth-success" role="status" hidden></div>
         <div id="auth-error" class="auth-error" role="alert"></div>
 

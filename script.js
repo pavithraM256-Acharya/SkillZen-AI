@@ -1,7 +1,6 @@
 const STORAGE_KEYS = {
   chat: 'skillzen_chat',
   reminderSettings: 'skillzen_reminder_settings',
-  sentReminders: 'skillzen_sent_reminders'
 };
 
 const emptyProfile = {
@@ -114,6 +113,10 @@ const DEFAULT_REMINDER_SETTINGS = {
   study: true
 };
 let notificationRecords = [];
+let unreadNotificationRecords = [];
+let activeNotificationStudentId = null;
+let sessionNotificationCheckPending = false;
+const NOTIFICATION_POPUP_SESSION_KEY = 'skillzen_notification_popup_seen';
 const NOTIFICATION_SETTINGS = {
   upcoming_deadline: 'upcoming',
   incomplete_task: 'incomplete',
@@ -128,42 +131,6 @@ function getReminderSettings() {
     settings[key] = typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_REMINDER_SETTINGS[key];
     return settings;
   }, {});
-}
-
-function showReminderPopup(reminder) {
-  let container = document.getElementById('reminder-popups');
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'reminder-popups';
-    container.className = 'reminder-popups';
-    container.setAttribute('aria-live', 'polite');
-    container.setAttribute('aria-relevant', 'additions');
-    document.body.appendChild(container);
-  }
-  const popup = document.createElement('div');
-  popup.className = `reminder-popup reminder-${reminder.kind}`;
-  popup.setAttribute('role', 'status');
-  popup.innerHTML = `
-    <div class="reminder-popup-copy">
-      <strong>${escapeHtml(reminder.title)}</strong>
-      <span>${escapeHtml(reminder.message)}</span>
-    </div>
-    <button class="reminder-dismiss" type="button" aria-label="Dismiss reminder">×</button>
-  `;
-  const dismiss = () => {
-    popup.classList.add('reminder-popup-hiding');
-    setTimeout(() => popup.remove(), 220);
-  };
-  popup.querySelector('.reminder-dismiss').addEventListener('click', dismiss);
-  container.appendChild(popup);
-  setTimeout(dismiss, 8000);
-
-  if (typeof window.Notification === 'function' && window.Notification.permission === 'granted') {
-    new window.Notification(reminder.title, {
-      body: reminder.message,
-      tag: reminder.key
-    });
-  }
 }
 
 function updateNotificationPermissionStatus() {
@@ -194,11 +161,12 @@ function renderSmartNotifications() {
   const visible = notificationRecords.filter(notification => (
     settings.enabled && settings[NOTIFICATION_SETTINGS[notification.type]]
   ));
-  const unread = visible.filter(notification => !notification.is_read);
+  const unread = unreadNotificationRecords;
   const count = document.getElementById('notification-count');
   if (count) {
     count.textContent = unread.length > 9 ? '9+' : String(unread.length);
     count.hidden = unread.length === 0;
+    count.setAttribute('aria-label', `${unread.length} unread notifications`);
   }
 
   const list = document.getElementById('notification-list');
@@ -222,36 +190,105 @@ function renderSmartNotifications() {
 
   const markAllButton = document.getElementById('notification-mark-all');
   if (markAllButton) markAllButton.hidden = unread.length === 0;
+}
 
-  const sent = getStoredData(STORAGE_KEYS.sentReminders, []);
-  const sentKeys = new Set(Array.isArray(sent) ? sent : []);
-  const newReminders = unread.map(notification => ({
-    key: `notification:${notification.id}`,
-    kind: NOTIFICATION_SETTINGS[notification.type],
-    title: notification.title,
-    message: notification.message,
-    href: notification.related_task_id ? 'tasks.html' : 'planner.html'
-  })).filter(reminder => !sentKeys.has(reminder.key));
-  if (newReminders.length) {
-    newReminders.forEach(reminder => {
-      showReminderPopup(reminder);
-      sentKeys.add(reminder.key);
-    });
-    saveStoredData(STORAGE_KEYS.sentReminders, Array.from(sentKeys).slice(-500));
+function notificationPopupWasChecked(studentId) {
+  try {
+    return sessionStorage.getItem(`${NOTIFICATION_POPUP_SESSION_KEY}:${studentId}`) === '1';
+  } catch (_error) {
+    return window.notificationPopupCheckedFor === String(studentId);
   }
 }
 
-async function refreshSmartNotifications(generate = false) {
+function markNotificationPopupChecked(studentId) {
+  try {
+    sessionStorage.setItem(`${NOTIFICATION_POPUP_SESSION_KEY}:${studentId}`, '1');
+  } catch (_error) {
+    window.notificationPopupCheckedFor = String(studentId);
+  }
+}
+
+function showUnreadNotificationPopup(notifications, studentId) {
+  if (!studentId || notificationPopupWasChecked(studentId)) return;
+  markNotificationPopupChecked(studentId);
+  if (!notifications.length) return;
+
+  document.getElementById('notification-session-popup')?.remove();
+  const popup = document.createElement('section');
+  popup.id = 'notification-session-popup';
+  popup.className = 'notification-session-popup';
+  popup.setAttribute('role', 'region');
+  popup.setAttribute('aria-labelledby', 'notification-session-heading');
+  const recent = notifications.slice(0, 3);
+  const additionalCount = notifications.length - recent.length;
+  popup.innerHTML = `
+    <header class="notification-session-header">
+      <div>
+        <span class="notification-session-kicker">Your updates</span>
+        <h2 id="notification-session-heading">You have new notifications</h2>
+      </div>
+      <button class="notification-session-close" type="button" aria-label="Dismiss notifications">×</button>
+    </header>
+    <div class="notification-session-list">
+      ${recent.map(notification => {
+        const createdAt = notification.created_at ? String(notification.created_at) : '';
+        const parsedDate = createdAt ? new Date(createdAt) : null;
+        const validDate = parsedDate && !Number.isNaN(parsedDate.getTime());
+        return `
+          <article class="notification-session-item">
+            <span class="notification-session-dot" aria-hidden="true"></span>
+            <div>
+              <strong>${escapeHtml(notification.title)}</strong>
+              <p>${escapeHtml(notification.message)}</p>
+              ${validDate ? `<time datetime="${escapeHtml(createdAt)}">${escapeHtml(parsedDate.toLocaleString())}</time>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+    ${additionalCount > 0 ? `<p class="notification-session-more">And ${additionalCount} more ${additionalCount === 1 ? 'notification' : 'notifications'}.</p>` : ''}
+    <a class="notification-session-view-all" href="index.html#notifications">View All</a>
+  `;
+  document.body.appendChild(popup);
+  popup.querySelector('.notification-session-close').addEventListener('click', () => popup.remove());
+  popup.querySelector('.notification-session-view-all').addEventListener('click', event => {
+    if ((window.location.pathname.split('/').pop() || 'index.html') !== 'index.html') return;
+    event.preventDefault();
+    event.stopPropagation();
+    popup.remove();
+    const panel = document.getElementById('notification-panel');
+    const toggle = document.getElementById('notification-toggle');
+    if (panel && toggle) {
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      panel.setAttribute('tabindex', '-1');
+      panel.focus();
+    }
+  });
+}
+
+async function refreshSmartNotifications(generate = false, showSessionPopup = false) {
   const list = document.getElementById('notification-list');
-  if (!list) return;
-  setApiStatus(list, 'Loading notifications...', 'loading');
+  if (list) setApiStatus(list, 'Loading notifications...', 'loading');
   try {
     if (generate) await apiRequest('/api/notifications/generate-reminders', 'POST', {});
-    notificationRecords = await apiRequest('/api/notifications?limit=100');
+    const [allNotifications, unreadNotifications] = await Promise.all([
+      apiRequest('/api/notifications?limit=100'),
+      apiRequest('/api/notifications?limit=100&unread_only=true')
+    ]);
+    if (!Array.isArray(allNotifications) || !Array.isArray(unreadNotifications)) {
+      throw new Error('The notifications service returned invalid data.');
+    }
+    notificationRecords = allNotifications;
+    unreadNotificationRecords = unreadNotifications;
     renderSmartNotifications();
-    setApiStatus(list, '');
+    if (showSessionPopup || sessionNotificationCheckPending) {
+      showUnreadNotificationPopup(unreadNotificationRecords, activeNotificationStudentId);
+      sessionNotificationCheckPending = false;
+    }
+    if (list) setApiStatus(list, '');
   } catch (error) {
-    setApiStatus(list, error.message || 'Could not load notifications.', 'error');
+    if (list) setApiStatus(list, error.message || 'Could not load notifications.', 'error');
   }
 }
 
@@ -277,6 +314,10 @@ function initSmartNotifications() {
         toggle.focus();
       }
     });
+    if (window.location.hash === '#notifications') {
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+    }
   }
 
   document.querySelectorAll('[data-reminder-setting]').forEach(input => {
@@ -303,6 +344,9 @@ function initSmartNotifications() {
           ? { ...notification, is_read: true }
           : notification
       ));
+      unreadNotificationRecords = unreadNotificationRecords.filter(notification => (
+        String(notification.id) !== item.dataset.notificationId
+      ));
       renderSmartNotifications();
       showToast('Notification marked as read.');
     } catch (error) {
@@ -318,6 +362,7 @@ function initSmartNotifications() {
     try {
       await apiRequest('/api/notifications/read-all', 'PATCH', {});
       notificationRecords = notificationRecords.map(notification => ({ ...notification, is_read: true }));
+      unreadNotificationRecords = [];
       renderSmartNotifications();
       showToast('All notifications marked as read.');
     } catch (error) {
@@ -345,18 +390,159 @@ function initSmartNotifications() {
   });
 
   updateNotificationPermissionStatus();
-  refreshSmartNotifications(true);
-  window.setInterval(() => refreshSmartNotifications(), 60000);
+  const authReady = window.SkillZenAuth?.init();
+  if (!authReady) return;
+  authReady.then(user => {
+    if (!user?.id) return;
+    activeNotificationStudentId = user.id;
+    sessionNotificationCheckPending = true;
+    refreshSmartNotifications(true, true);
+    window.setInterval(() => refreshSmartNotifications(), 60000);
+  }).catch(error => {
+    console.error('Could not establish authentication for notifications.', error);
+    if (document.getElementById('notification-list')) {
+      setApiStatus(document.getElementById('notification-list'), 'Could not verify your session to load notifications.', 'error');
+    }
+  });
 }
 
 function initSidebar() {
-  const sidebar = document.querySelector('.sidebar');
-  const toggle = document.querySelector('.mobile-toggle');
-  if (!sidebar || !toggle) return;
-  toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
-  sidebar.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => sidebar.classList.remove('open'));
+  initDirectNavigation();
+}
+
+function getSavedTheme() {
+  try {
+    return localStorage.getItem('skillzen_theme') === 'dark' ? 'dark' : 'light';
+  } catch (_error) {
+    return 'light';
+  }
+}
+
+function applyTheme(theme) {
+  const nextTheme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = nextTheme;
+  try {
+    localStorage.setItem('skillzen_theme', nextTheme);
+  } catch (_error) {
+    // Theme persistence is optional if browser storage is unavailable.
+  }
+  document.querySelectorAll('.theme-toggle').forEach(button => {
+    const isDark = nextTheme === 'dark';
+    button.setAttribute('aria-pressed', String(isDark));
+    button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    button.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    button.innerHTML = isDark ? '<span aria-hidden="true">☀</span><span>Light</span>' : '<span aria-hidden="true">☾</span><span>Dark</span>';
   });
+}
+
+function initThemeControl() {
+  const topbarActions = document.querySelector('.premium-topbar .topbar-actions');
+  if (!topbarActions) return;
+  let button = topbarActions.querySelector('.theme-toggle');
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'theme-toggle';
+    topbarActions.prepend(button);
+  }
+  applyTheme(getSavedTheme());
+  button.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+}
+
+function initDirectNavigation() {
+  const topbar = document.querySelector('.topbar');
+  const sidebar = document.querySelector('.sidebar');
+  if (!topbar || document.querySelector('.premium-top-nav')) return;
+  if (sidebar) sidebar.remove();
+
+  const fileName = window.location.pathname.split('/').pop() || 'index.html';
+  const items = [
+    ['Dashboard', 'index.html', '⌂'],
+    ['Tasks', 'tasks.html', '✓'],
+    ['Study Planner', 'planner.html', '▦'],
+    ['Skills', 'skills.html', '◆'],
+    ['Internships', 'internships.html', '▣'],
+    ['Placement', 'placement.html', '◎'],
+    ['Profile', 'profile.html', '◉'],
+    ['Analytics', 'analytics.html', '↗'],
+    ['AI Career Guidance', 'assistant.html', '✦']
+  ];
+
+  topbar.classList.add('premium-topbar');
+  topbar.querySelectorAll('.search-wrap, .mobile-toggle').forEach(element => element.remove());
+
+  const mobileButton = document.createElement('button');
+  mobileButton.className = 'premium-mobile-toggle';
+  mobileButton.type = 'button';
+  mobileButton.setAttribute('aria-label', 'Open navigation');
+  mobileButton.setAttribute('aria-expanded', 'false');
+  mobileButton.innerHTML = '<span></span><span></span><span></span>';
+
+  const brand = document.createElement('a');
+  brand.className = 'premium-brand';
+  brand.href = 'index.html';
+  brand.setAttribute('aria-label', 'SkillZen AI dashboard');
+  brand.innerHTML = '<span class="premium-brand-copy"><strong>SkillZen AI</strong><small>Learn smarter. Grow stronger.</small></span>';
+  const brandSection = document.createElement('div');
+  brandSection.className = 'header-brand-section';
+  brandSection.append(mobileButton, brand);
+
+  const nav = document.createElement('nav');
+  nav.className = 'premium-top-nav';
+  nav.setAttribute('aria-label', 'Primary navigation');
+  nav.innerHTML = items.map(([label, href, icon]) => {
+    const currentHash = window.location.hash || '';
+    const active = label === 'Dashboard'
+      ? fileName === 'index.html' && currentHash !== '#notifications'
+      : href.split('#')[0] === fileName;
+    return `
+    <a href="${href}" class="${active ? 'active' : ''}">
+      <span aria-hidden="true">${icon}</span>${escapeHtml(label)}
+    </a>
+  `}).join('');
+
+  const actions = topbar.querySelector('.topbar-actions');
+  const notificationButton = actions?.querySelector('.icon-button');
+  if (notificationButton) {
+    notificationButton.id = 'notification-toggle';
+    notificationButton.setAttribute('type', 'button');
+    notificationButton.setAttribute('aria-label', 'Notifications');
+    notificationButton.setAttribute('aria-expanded', 'false');
+    let countBadge = notificationButton.querySelector('.badge');
+    if (!countBadge) {
+      countBadge = document.createElement('span');
+      countBadge.className = 'badge';
+      notificationButton.appendChild(countBadge);
+    }
+    countBadge.id = 'notification-count';
+    countBadge.textContent = '0';
+    countBadge.hidden = true;
+    if (!document.getElementById('notification-panel')) {
+      notificationButton.addEventListener('click', () => {
+        window.location.href = 'index.html#notifications';
+      });
+    }
+  }
+  const legacySearchContainer = Array.from(topbar.children).find(child => (
+    child !== actions && child !== nav && child !== brandSection && !child.classList.contains('premium-brand')
+  ));
+  if (legacySearchContainer && !legacySearchContainer.querySelector('.notification-wrap, .profile-pill')) {
+    legacySearchContainer.remove();
+  }
+  topbar.prepend(nav);
+  topbar.prepend(brandSection);
+
+  mobileButton.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    mobileButton.setAttribute('aria-expanded', String(open));
+    mobileButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    mobileButton.setAttribute('aria-expanded', 'false');
+  }));
 }
 
 function activateNavigation() {
@@ -382,6 +568,18 @@ function average(items, field) {
 async function renderDashboard() {
   const summaryGrid = document.getElementById('dashboard-summary');
   if (!summaryGrid) return;
+  if (!document.getElementById('dashboard-quick-actions')) {
+    summaryGrid.insertAdjacentHTML('beforebegin', `
+      <section class="dashboard-quick-actions" id="dashboard-quick-actions" aria-label="Quick actions">
+        <a href="tasks.html" class="quick-action"><span>＋</span><div><strong>Add Task</strong><small>Capture today’s priority</small></div></a>
+        <a href="planner.html" class="quick-action"><span>▦</span><div><strong>Plan Study Session</strong><small>Build a focused schedule</small></div></a>
+        <a href="skills.html" class="quick-action"><span>◆</span><div><strong>Explore Skills</strong><small>Grow your skill profile</small></div></a>
+        <a href="internships.html" class="quick-action"><span>▣</span><div><strong>Find Internships</strong><small>Track applications</small></div></a>
+        <a href="placement.html" class="quick-action"><span>◎</span><div><strong>Practice Placement</strong><small>Improve readiness</small></div></a>
+        <a href="assistant.html" class="quick-action"><span>AI</span><div><strong>Ask AI Assistant</strong><small>Get personalized guidance</small></div></a>
+      </section>
+    `);
+  }
   setApiStatus(summaryGrid, 'Loading your dashboard...', 'loading');
 
   try {
@@ -416,11 +614,21 @@ async function renderDashboard() {
       if (statMap[element.dataset.metric] !== undefined) element.textContent = statMap[element.dataset.metric];
     });
 
-    currentProfile = { ...currentProfile, name: profile.name || '', email: profile.email || '' };
+    currentProfile = {
+      ...currentProfile,
+      name: profile.name || '',
+      email: profile.email || '',
+      goal: profile.career_goal || ''
+    };
     updateGlobalProfile();
     const welcomeHeading = document.querySelector('.page-header h2');
     if (welcomeHeading && currentProfile.name) {
       welcomeHeading.textContent = `Welcome back, ${currentProfile.name}! Ready to grow today?`;
+    }
+    const welcomeCopy = document.querySelector('.page-header p');
+    if (welcomeCopy && currentProfile.goal) {
+      welcomeCopy.textContent = `Career goal: ${currentProfile.goal}`;
+      welcomeCopy.className = 'dashboard-career-goal';
     }
 
     const today = todayString();
@@ -1161,6 +1369,257 @@ function initAnalyticsPage() {
   loadAnalytics();
 }
 
+function initFloatingAssistant() {
+  if (!document.querySelector('.topbar') || document.querySelector('.floating-assistant')) return;
+  const fileName = window.location.pathname.split('/').pop() || 'index.html';
+  if (['login.html', 'register.html'].includes(fileName)) return;
+
+  const wrapper = document.createElement('aside');
+  wrapper.className = 'floating-assistant';
+  wrapper.setAttribute('aria-label', 'SkillZen AI assistant');
+  wrapper.innerHTML = `
+    <div class="assistant-greeting" role="status">
+      <button type="button" class="assistant-greeting-close" aria-label="Dismiss greeting">×</button>
+      <strong>Hi! I'm your SkillZen AI companion. What would you like to work on today?</strong>
+    </div>
+    <button class="holographic-assistant" type="button" aria-label="Open AI assistant" aria-expanded="false">
+      <span class="robot-shadow"></span>
+      <span class="robot-antenna"><i></i></span>
+      <span class="robot-ear left"></span>
+      <span class="robot-ear right"></span>
+      <span class="robot-head">
+        <span class="robot-face">
+          <span class="robot-eye left"></span>
+          <span class="robot-eye right"></span>
+          <span class="robot-smile"></span>
+        </span>
+      </span>
+      <span class="robot-body">
+        <span class="robot-core"></span>
+      </span>
+      <span class="robot-arm left"></span>
+      <span class="robot-arm right"></span>
+    </button>
+    <section class="floating-chat-panel" aria-label="AI assistant chat" hidden>
+      <header class="floating-chat-header">
+        <div><span class="status-dot"></span><strong>SkillZen AI</strong><small>Career & study companion</small></div>
+        <button type="button" class="floating-chat-close" aria-label="Minimize assistant">−</button>
+      </header>
+      <div class="floating-chat-suggestions">
+        <button type="button" data-float-prompt="Help me plan my study schedule">Plan my studies</button>
+        <button type="button" data-float-prompt="Suggest skills for my career goal">Suggest skills</button>
+        <button type="button" data-float-prompt="Help me prepare for placements">Prepare for placements</button>
+      </div>
+      <div class="floating-chat-messages" role="log" aria-live="polite"></div>
+      <p class="floating-chat-status" role="status" aria-live="polite"></p>
+      <form class="floating-chat-form">
+        <input type="text" maxlength="4000" autocomplete="off" placeholder="Ask SkillZen AI..." aria-label="Message" />
+        <button type="submit" aria-label="Send message">➤</button>
+      </form>
+    </section>
+  `;
+  document.body.appendChild(wrapper);
+
+  const greeting = wrapper.querySelector('.assistant-greeting');
+  const character = wrapper.querySelector('.holographic-assistant');
+  const panel = wrapper.querySelector('.floating-chat-panel');
+  const close = wrapper.querySelector('.floating-chat-close');
+  const messagesEl = wrapper.querySelector('.floating-chat-messages');
+  const statusEl = wrapper.querySelector('.floating-chat-status');
+  const form = wrapper.querySelector('.floating-chat-form');
+  const input = form.querySelector('input');
+  let busy = false;
+  let suppressClick = false;
+  let dragState = null;
+
+  const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
+
+  const positionChatPanel = () => {
+    if (panel.hidden) return;
+    const robotRect = wrapper.getBoundingClientRect();
+    const panelWidth = Math.min(370, window.innerWidth - 24);
+    const panelHeight = panel.offsetHeight || 590;
+    const left = clamp(robotRect.left + robotRect.width - panelWidth, 12, window.innerWidth - panelWidth - 12);
+    let top = robotRect.top - panelHeight - 12;
+    if (top < 12) top = robotRect.bottom + 12;
+    top = clamp(top, 12, Math.max(12, window.innerHeight - panelHeight - 12));
+    panel.style.position = 'fixed';
+    panel.style.width = `${panelWidth}px`;
+    panel.style.left = `${left}px`;
+    panel.style.right = 'auto';
+    panel.style.top = `${top}px`;
+    panel.style.bottom = 'auto';
+  };
+
+  const restoreAssistantPosition = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('skillzen_assistant_position') || 'null');
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        wrapper.style.left = `${clamp(saved.left, 8, window.innerWidth - 104)}px`;
+        wrapper.style.top = `${clamp(saved.top, 8, window.innerHeight - 120)}px`;
+        wrapper.style.right = 'auto';
+        wrapper.style.bottom = 'auto';
+      }
+    } catch (_error) {
+      // Keep the default bottom-right position if saved state is invalid.
+    }
+  };
+
+  restoreAssistantPosition();
+
+  character.style.touchAction = 'none';
+  character.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const rect = wrapper.getBoundingClientRect();
+    dragState = {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startLeft: rect.left,
+      startTop: rect.top,
+      dragging: false
+    };
+    character.setPointerCapture?.(event.pointerId);
+  });
+
+  character.addEventListener('pointermove', event => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - dragState.startClientX;
+    const deltaY = event.clientY - dragState.startClientY;
+    if (!dragState.dragging && Math.hypot(deltaX, deltaY) < 6) return;
+    dragState.dragging = true;
+    wrapper.classList.add('is-dragging');
+    wrapper.style.transition = 'none';
+    wrapper.style.right = 'auto';
+    wrapper.style.bottom = 'auto';
+    const rect = wrapper.getBoundingClientRect();
+    const left = clamp(dragState.startLeft + deltaX, 8, window.innerWidth - rect.width - 8);
+    const top = clamp(dragState.startTop + deltaY, 8, window.innerHeight - rect.height - 8);
+    wrapper.style.left = `${left}px`;
+    wrapper.style.top = `${top}px`;
+    if (!panel.hidden) positionChatPanel();
+  });
+
+  const finishAssistantDrag = event => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return;
+    if (dragState.dragging) {
+      suppressClick = true;
+      const rect = wrapper.getBoundingRect();
+      const distanceToLeft = rect.left;
+      const distanceToRight = window.innerWidth - rect.right;
+      const snappedLeft = distanceToLeft <= distanceToRight ? 8 : window.innerWidth - rect.width - 8;
+      wrapper.style.transition = 'left 220ms ease, top 220ms ease';
+      wrapper.style.left = `${snappedLeft}px`;
+      wrapper.style.top = `${clamp(rect.top, 8, window.innerHeight - rect.height - 8)}px`;
+      window.setTimeout(() => {
+        wrapper.style.transition = '';
+        wrapper.classList.remove('is-dragging');
+        suppressClick = false;
+        if (!panel.hidden) positionChatPanel();
+      }, 240);
+      try {
+        localStorage.setItem('skillzen_assistant_position', JSON.stringify({
+          left: snappedLeft,
+          top: clamp(rect.top, 8, window.innerHeight - rect.height - 8)
+        }));
+      } catch (_error) {
+        // Position persistence is optional.
+      }
+    }
+    dragState = null;
+  };
+
+  character.addEventListener('pointerup', finishAssistantDrag);
+  character.addEventListener('pointercancel', finishAssistantDrag);
+  window.addEventListener('resize', () => {
+    const rect = wrapper.getBoundingClientRect();
+    const left = clamp(rect.left, 8, window.innerWidth - rect.width - 8);
+    const top = clamp(rect.top, 8, window.innerHeight - rect.height - 8);
+    wrapper.style.right = 'auto';
+    wrapper.style.bottom = 'auto';
+    wrapper.style.left = `${left}px`;
+    wrapper.style.top = `${top}px`;
+    if (!panel.hidden) positionChatPanel();
+  });
+
+  greeting.querySelector('.assistant-greeting-close').addEventListener('click', () => {
+    greeting.classList.add('dismissed');
+  });
+  character.addEventListener('click', () => {
+    if (suppressClick) return;
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    character.setAttribute('aria-expanded', String(opening));
+    greeting.classList.add('dismissed');
+    if (opening) {
+      positionChatPanel();
+      input.focus();
+    }
+  });
+  close.addEventListener('click', () => {
+    panel.hidden = true;
+    character.setAttribute('aria-expanded', 'false');
+  });
+
+  const renderMessages = messages => {
+    messagesEl.innerHTML = messages.length ? messages.map(message => `
+      <div class="floating-chat-message ${message.role === 'user' ? 'user' : 'bot'}">
+        ${escapeHtml(typeof message.content === 'string' ? message.content : '')}
+      </div>
+    `).join('') : '<div class="floating-chat-empty">Ask a question to begin.</div>';
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  const loadHistory = async () => {
+    statusEl.textContent = 'Loading conversation...';
+    try {
+      const result = await apiRequest('/api/assistant/history');
+      renderMessages(Array.isArray(result?.messages) ? result.messages : []);
+      statusEl.textContent = '';
+    } catch (error) {
+      statusEl.textContent = error.message || 'Could not load the conversation.';
+      statusEl.dataset.state = 'error';
+    }
+  };
+  loadHistory();
+
+  const send = async text => {
+    if (!text || busy) return;
+    busy = true;
+    form.querySelector('button').disabled = true;
+    statusEl.textContent = 'Thinking...';
+    statusEl.dataset.state = 'loading';
+    const pending = [{ role: 'user', content: text }];
+    renderMessages(pending);
+    try {
+      const result = await apiRequest('/api/assistant/chat', 'POST', { message: text });
+      renderMessages(Array.isArray(result?.messages) ? result.messages : pending);
+      statusEl.textContent = '';
+      statusEl.dataset.state = '';
+    } catch (error) {
+      statusEl.textContent = error.message || 'The assistant is unavailable. Please try again.';
+      statusEl.dataset.state = 'error';
+    } finally {
+      busy = false;
+      form.querySelector('button').disabled = false;
+    }
+  };
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    send(text);
+  });
+  wrapper.querySelectorAll('[data-float-prompt]').forEach(button => {
+    button.addEventListener('click', () => {
+      input.value = button.dataset.floatPrompt;
+      form.requestSubmit();
+    });
+  });
+}
+
 function initAssistantPage() {
   const form = document.getElementById('assistant-form');
   const input = document.getElementById('assistant-input');
@@ -1348,6 +1807,9 @@ function initAssistantPage() {
 document.addEventListener('DOMContentLoaded', () => {
   activateNavigation();
   initSidebar();
+  applyTheme(getSavedTheme());
+  initThemeControl();
+  initFloatingAssistant();
   updateGlobalProfile();
   renderDashboard();
   initTasksPage();
@@ -1371,8 +1833,19 @@ function initSkillsPage() {
   const form = document.getElementById('skill-form');
   const list = document.getElementById('skill-list');
   if (!form || !list) return;
+  const catalogList = document.getElementById('skill-catalog');
+  const categoryFilter = document.getElementById('skill-catalog-category');
+  const gapContent = document.getElementById('skill-gap-content');
+  const resourceList = document.getElementById('skill-resources');
+  const projectList = document.getElementById('skill-projects');
+  const resourceTitle = document.getElementById('selected-skill-resource-title');
+  const projectTitle = document.getElementById('selected-skill-project-title');
   let editingId = null;
   let skills = [];
+  let catalogSkills = [];
+  let selectedCatalogSkillId = null;
+
+  const normalizeSkillName = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
   const render = () => {
     const search = (document.getElementById('skill-search')?.value || '').trim().toLowerCase();
@@ -1392,6 +1865,138 @@ function initSkillsPage() {
     `).join('') : '<div class="empty-state">No skills match this view.</div>';
   };
 
+  const renderGapAnalysis = gap => {
+    if (!gapContent || !gap) return;
+    const trackedSkills = gap.tracked_skills;
+    const trackedMarkup = trackedSkills.length
+      ? trackedSkills.map(name => `<span class="skill-gap-chip is-tracked">${escapeHtml(name)}</span>`).join('')
+      : '<p class="skill-gap-empty">No mapped skills are tracked yet.</p>';
+    const missingMarkup = gap.skills_to_develop.length
+      ? gap.skills_to_develop.map(name => `<span class="skill-gap-chip is-needed">${escapeHtml(name)}</span>`).join('')
+      : `<p class="skill-gap-empty">${gap.status === 'matched' ? 'You are tracking all skills in this curated map.' : 'A skill map will appear when a supported career goal is available.'}</p>`;
+    gapContent.innerHTML = `
+      <p class="skill-gap-message">${escapeHtml(gap.message)}</p>
+      ${gap.domain ? `<p class="skill-gap-domain"><strong>Career area:</strong> ${escapeHtml(gap.domain)}</p>` : ''}
+      ${gap.career_goal ? `<p class="skill-gap-domain"><strong>Your goal:</strong> ${escapeHtml(gap.career_goal)}</p>` : ''}
+      ${gap.status === 'matched' ? `<p class="skill-gap-domain">You track ${gap.tracked_expected_skills.length} of ${gap.expected_skills.length} skills in this curated map.</p>` : ''}
+      <div class="skill-gap-group">
+        <h4>Already tracked</h4>
+        <div class="skill-gap-chips">${trackedMarkup}</div>
+      </div>
+      <div class="skill-gap-group">
+        <h4>Skills to develop</h4>
+        <div class="skill-gap-chips">${missingMarkup}</div>
+      </div>
+    `;
+  };
+
+  const renderSelectedSkill = () => {
+    const selected = catalogSkills.find(skill => skill.id === selectedCatalogSkillId);
+    if (!selected) {
+      if (resourceList) resourceList.innerHTML = '<div class="empty-state">Select a catalogue skill to view learning resources.</div>';
+      if (projectList) projectList.innerHTML = '<div class="empty-state">Select a catalogue skill to view project ideas.</div>';
+      if (resourceTitle) resourceTitle.textContent = 'Choose a skill in the explorer to view resources.';
+      if (projectTitle) projectTitle.textContent = 'Choose a skill in the explorer to view project ideas.';
+      return;
+    }
+
+    if (resourceTitle) resourceTitle.textContent = `Curated resources for ${selected.name}`;
+    if (projectTitle) projectTitle.textContent = `Project ideas for ${selected.name}`;
+    if (resourceList) {
+      resourceList.innerHTML = selected.resources.length ? selected.resources.map(resource => {
+        const safeUrl = /^https:\/\/[^\s]+$/i.test(resource.url) ? resource.url : '';
+        return `
+          <article class="skill-resource-card">
+            <div>
+              <h4>${escapeHtml(resource.title)}</h4>
+              <p>${escapeHtml(resource.provider)} <span aria-hidden="true">·</span> ${escapeHtml(resource.type)}</p>
+            </div>
+            ${safeUrl
+              ? `<a class="btn btn-secondary skill-resource-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Open resource<span class="visually-hidden">: ${escapeHtml(resource.title)} (opens in a new tab)</span></a>`
+              : '<span class="skill-resource-unavailable">Link unavailable</span>'}
+          </article>
+        `;
+      }).join('') : '<div class="empty-state">No resources are listed for this skill yet.</div>';
+    }
+    if (projectList) {
+      projectList.innerHTML = selected.projects.length ? selected.projects.map(project => `
+        <article class="skill-project-card">
+          <div class="skill-project-heading">
+            <h4>${escapeHtml(project.title)}</h4>
+            <span class="skill-difficulty">${escapeHtml(project.difficulty)}</span>
+          </div>
+          <p>${escapeHtml(project.description)}</p>
+          <p class="skill-project-requirements"><strong>Required skills:</strong> ${project.required_skills.map(escapeHtml).join(', ')}</p>
+        </article>
+      `).join('') : '<div class="empty-state">No project suggestions are listed for this skill yet.</div>';
+    }
+  };
+
+  const renderCatalog = () => {
+    if (!catalogList) return;
+    const search = (document.getElementById('skill-catalog-search')?.value || '').trim().toLowerCase();
+    const category = categoryFilter?.value || '';
+    const visibleSkills = catalogSkills.filter(skill => {
+      const matchesCategory = !category || skill.category === category;
+      const matchesSearch = !search || `${skill.name} ${skill.category} ${skill.description}`.toLowerCase().includes(search);
+      return matchesCategory && matchesSearch;
+    });
+    if (!visibleSkills.some(skill => skill.id === selectedCatalogSkillId)) {
+      selectedCatalogSkillId = visibleSkills[0]?.id || null;
+    }
+
+    catalogList.innerHTML = visibleSkills.length ? visibleSkills.map(skill => {
+      const isTracked = skills.some(existing => normalizeSkillName(existing.name) === normalizeSkillName(skill.name));
+      const isSelected = selectedCatalogSkillId === skill.id;
+      return `
+        <article class="skill-catalog-card${isSelected ? ' is-selected' : ''}" data-catalog-id="${escapeHtml(skill.id)}">
+          <div class="skill-catalog-card-heading">
+            <div>
+              <span class="skill-category-label">${escapeHtml(skill.category)}</span>
+              <h4>${escapeHtml(skill.name)}</h4>
+            </div>
+            ${isTracked ? '<span class="skill-tracked-label">Tracked</span>' : ''}
+          </div>
+          <p>${escapeHtml(skill.description)}</p>
+          <div class="skill-catalog-actions">
+            <button class="btn btn-secondary" type="button" data-action="select-catalog-skill" aria-pressed="${isSelected}">View details</button>
+            <button class="btn btn-primary" type="button" data-action="track-catalog-skill" ${isTracked ? 'disabled' : ''}>${isTracked ? 'Already tracked' : 'Add to My Skills'}</button>
+          </div>
+        </article>
+      `;
+    }).join('') : '<div class="empty-state">No catalogue skills match these filters.</div>';
+    renderSelectedSkill();
+  };
+
+  const loadExplorer = async () => {
+    if (!catalogList) return;
+    setApiStatus(catalogList, 'Loading the skill catalogue...', 'loading');
+    try {
+      const data = await apiRequest('/api/skills/explorer');
+      catalogSkills = data.skills;
+      const selectedCategory = categoryFilter?.value || '';
+      if (categoryFilter) {
+        categoryFilter.innerHTML = `<option value="">All categories</option>${data.categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('')}`;
+        categoryFilter.value = data.categories.includes(selectedCategory) ? selectedCategory : '';
+      }
+      if (!catalogSkills.some(skill => skill.id === selectedCatalogSkillId)) {
+        selectedCatalogSkillId = catalogSkills[0]?.id || null;
+      }
+      renderCatalog();
+      renderGapAnalysis(data.gap_analysis);
+      setApiStatus(catalogList, '');
+      if (gapContent) setApiStatus(gapContent, '');
+    } catch (error) {
+      catalogSkills = [];
+      renderCatalog();
+      if (gapContent) {
+        gapContent.innerHTML = '<div class="empty-state">Could not load career skill recommendations.</div>';
+        setApiStatus(gapContent, error.message || 'Could not load the skill gap analysis.', 'error');
+      }
+      setApiStatus(catalogList, error.message || 'Could not load the skill catalogue.', 'error');
+    }
+  };
+
   const loadSkills = async () => {
     setApiStatus(list, 'Loading skills...', 'loading');
     try {
@@ -1404,10 +2009,12 @@ function initSkillsPage() {
         proficiency: String(skill.proficiency || 'beginner').toLowerCase()
       }));
       render();
+      renderCatalog();
       setApiStatus(list, '');
     } catch (error) {
       skills = [];
       render();
+      renderCatalog();
       setApiStatus(list, error.message || 'Could not load skills.', 'error');
     }
   };
@@ -1424,6 +2031,10 @@ function initSkillsPage() {
       showToast('Skill name, category and a progress value from 0 to 100 are required.', 'error');
       return;
     }
+    if (skills.some(skill => skill.id !== editingId && normalizeSkillName(skill.name) === normalizeSkillName(name))) {
+      showToast('This skill is already being tracked.', 'error');
+      return;
+    }
     const wasEditing = Boolean(editingId);
     const submitButton = form.querySelector('[type="submit"]');
     submitButton.disabled = true;
@@ -1438,7 +2049,7 @@ function initSkillsPage() {
       form.reset();
       form.querySelector('[name="progress"]').value = 0;
       form.querySelector('[type="submit"]').textContent = 'Save skill';
-      await loadSkills();
+      await Promise.all([loadSkills(), loadExplorer()]);
       showToast(wasEditing ? 'Skill updated.' : 'Skill saved.');
     } catch (error) {
       setApiStatus(list, error.message || 'Could not save this skill.', 'error');
@@ -1460,6 +2071,8 @@ function initSkillsPage() {
         await apiRequest(`/api/skills/${id}`, 'DELETE');
         skills = skills.filter(skill => skill.id !== id);
         render();
+        renderCatalog();
+        await loadExplorer();
         showToast('Skill deleted.');
       } else if (button.dataset.action === 'edit-skill') {
         editingId = id;
@@ -1480,8 +2093,48 @@ function initSkillsPage() {
   });
 
   document.getElementById('skill-search')?.addEventListener('input', render);
+  document.getElementById('skill-catalog-search')?.addEventListener('input', renderCatalog);
+  categoryFilter?.addEventListener('change', renderCatalog);
+  catalogList?.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    const card = button?.closest('[data-catalog-id]');
+    if (!button || !card) return;
+    const catalogSkill = catalogSkills.find(skill => skill.id === card.dataset.catalogId);
+    if (!catalogSkill) return;
+
+    if (button.dataset.action === 'select-catalog-skill') {
+      selectedCatalogSkillId = catalogSkill.id;
+      renderCatalog();
+      return;
+    }
+    if (button.dataset.action !== 'track-catalog-skill') return;
+    if (skills.some(skill => normalizeSkillName(skill.name) === normalizeSkillName(catalogSkill.name))) {
+      showToast('This skill is already being tracked.', 'error');
+      renderCatalog();
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      await apiRequest('/api/skills', 'POST', {
+        name: catalogSkill.name,
+        category: catalogSkill.category,
+        progress: 0,
+        proficiency: 'beginner',
+        learning_goal: ''
+      });
+      await Promise.all([loadSkills(), loadExplorer()]);
+      showToast(`${catalogSkill.name} added to My Skills.`);
+    } catch (error) {
+      setApiStatus(catalogList, error.message || 'Could not add this skill.', 'error');
+      showToast(error.message || 'Could not add this skill.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
   form.querySelector('[name="proficiency"]').value = 'beginner';
   loadSkills();
+  loadExplorer();
 }
 
 function initInternshipsPage() {

@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('skillzen_theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
     <title>SkillZen AI | My Skills</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -62,6 +63,60 @@
             </div>
           </div>
 
+          <section class="card panel skill-explorer-panel" aria-labelledby="skill-explorer-heading">
+            <div class="panel-header">
+              <div>
+                <h3 id="skill-explorer-heading">Skill Explorer</h3>
+                <p class="skill-section-description">Discover skills, explore trusted learning materials, and find practical project ideas.</p>
+              </div>
+            </div>
+            <div class="skill-filter-row">
+              <div class="field">
+                <label for="skill-catalog-search">Search the catalogue</label>
+                <input id="skill-catalog-search" type="search" placeholder="Search skills or descriptions..." />
+              </div>
+              <div class="field">
+                <label for="skill-catalog-category">Filter by category</label>
+                <select id="skill-catalog-category">
+                  <option value="">All categories</option>
+                </select>
+              </div>
+            </div>
+            <div id="skill-catalog" class="skill-catalog-grid"></div>
+          </section>
+
+          <div class="skill-details-grid">
+            <section class="card panel skill-gap-panel" aria-labelledby="skill-gap-heading">
+              <div class="panel-header">
+                <div>
+                  <h3 id="skill-gap-heading">Career Skill Gap</h3>
+                  <p class="skill-section-description">A curated guide based on your saved career goal and tracked skills.</p>
+                </div>
+              </div>
+              <div id="skill-gap-content" class="skill-gap-content" aria-live="polite"></div>
+            </section>
+
+            <section class="card panel skill-learning-panel" aria-labelledby="skill-learning-heading">
+              <div class="panel-header">
+                <div>
+                  <h3 id="skill-learning-heading">Learning Resources</h3>
+                  <p id="selected-skill-resource-title" class="skill-section-description">Choose a skill in the explorer to view resources.</p>
+                </div>
+              </div>
+              <div id="skill-resources" class="skill-resource-list"></div>
+            </section>
+
+            <section class="card panel skill-project-panel" aria-labelledby="skill-project-heading">
+              <div class="panel-header">
+                <div>
+                  <h3 id="skill-project-heading">Mini Project Suggestions</h3>
+                  <p id="selected-skill-project-title" class="skill-section-description">Choose a skill in the explorer to view project ideas.</p>
+                </div>
+              </div>
+              <div id="skill-projects" class="skill-project-list"></div>
+            </section>
+          </div>
+
           <div class="page-grid">
             <article class="card panel">
               <div class="panel-header">
@@ -89,9 +144,12 @@
                     <select id="skill-category" name="category">
                       <option value="Technical">Technical</option>
                       <option value="Programming">Programming</option>
+                      <option value="Web Development">Web Development</option>
                       <option value="DSA">DSA</option>
                       <option value="Communication">Communication</option>
                       <option value="Database">Database</option>
+                      <option value="AI/ML">AI/ML</option>
+                      <option value="Core Computer Science">Core Computer Science</option>
                       <option value="Other">Other</option>
                     </select>
                   </div>

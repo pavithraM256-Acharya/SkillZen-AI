@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from math import isfinite
 from typing import Any
 
 
@@ -18,7 +19,9 @@ def json_object() -> dict[str, Any] | None:
 def valid_date(value: Any, *, optional: bool = False) -> bool:
     if optional and value in (None, ""):
         return True
-    if not isinstance(value, str):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value
+    ):
         return False
     try:
         date.fromisoformat(value)
@@ -43,6 +46,6 @@ def bounded_number(value: Any, *, minimum: float, maximum: float) -> float | Non
         number = float(value)
     except (TypeError, ValueError):
         return None
-    if number < minimum or number > maximum:
+    if not isfinite(number) or number < minimum or number > maximum:
         return None
     return number

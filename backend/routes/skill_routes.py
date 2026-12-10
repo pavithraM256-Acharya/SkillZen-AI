@@ -6,6 +6,11 @@ from backend.utils.auth import get_student_id, login_required
 from backend.utils.db import db_cursor
 from backend.utils.responses import error_response
 from backend.utils.serialization import json_safe
+from backend.utils.skill_catalog import (
+    SKILL_CATALOG,
+    SKILL_CATEGORIES,
+    analyze_skill_gaps,
+)
 from backend.utils.validation import bounded_number, clean_text, json_object
 
 
@@ -51,6 +56,50 @@ def _get_or_create_skill(cursor, name, category):
         (name, category),
     )
     return cursor.lastrowid
+
+
+@skills_bp.get("/explorer")
+@login_required
+def get_skill_explorer():
+    student_id = get_student_id()
+    with get_db_connection() as connection:
+        with db_cursor(connection, dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT p.career_goal
+                FROM students s
+                LEFT JOIN student_profiles p ON p.student_id = s.id
+                WHERE s.id = %s
+                """,
+                (student_id,),
+            )
+            profile = cursor.fetchone() or {}
+        with db_cursor(connection, dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT s.name
+                FROM student_skills ss
+                JOIN skills s ON s.id = ss.skill_id
+                WHERE ss.student_id = %s
+                ORDER BY s.name
+                """,
+                (student_id,),
+            )
+            tracked_skills = cursor.fetchall()
+
+    gap_analysis = analyze_skill_gaps(
+        profile.get("career_goal"),
+        [skill["name"] for skill in tracked_skills],
+    )
+    return jsonify(
+        {
+            "data": {
+                "categories": list(SKILL_CATEGORIES),
+                "skills": json_safe(SKILL_CATALOG),
+                "gap_analysis": json_safe(gap_analysis),
+            }
+        }
+    )
 
 
 @skills_bp.get("")

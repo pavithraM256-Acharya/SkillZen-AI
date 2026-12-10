@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('skillzen_theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
     <title>SkillZen AI | Placement Preparation</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -58,70 +59,305 @@
           <div class="page-header">
             <div>
               <h2>Placement Preparation</h2>
-              <p>Track your readiness across technical and communication rounds.</p>
+              <p>Practice for aptitude, technical, coding, and interview rounds while tracking your readiness.</p>
             </div>
           </div>
 
-          <div class="page-grid">
-            <article class="card panel">
-              <div class="panel-header">
-                <h3>Preparation areas</h3>
-              </div>
-              <div id="placement-list" class="progress-stack"></div>
-            </article>
+          <div class="placement-tabs" role="tablist" aria-label="Placement preparation sections">
+            <button class="placement-tab" id="placement-tab-aptitude" type="button" role="tab" aria-selected="true" aria-controls="placement-panel-aptitude" data-placement-tab="aptitude">Aptitude</button>
+            <button class="placement-tab" id="placement-tab-technical" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-technical" data-placement-tab="technical" tabindex="-1">Technical MCQs</button>
+            <button class="placement-tab" id="placement-tab-coding" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-coding" data-placement-tab="coding" tabindex="-1">Coding Practice</button>
+            <button class="placement-tab" id="placement-tab-interviews" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-interviews" data-placement-tab="interviews" tabindex="-1">Interview Questions</button>
+            <button class="placement-tab" id="placement-tab-mock-tests" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-mock-tests" data-placement-tab="mock-tests" tabindex="-1">Mock Tests</button>
+            <button class="placement-tab" id="placement-tab-test-history" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-test-history" data-placement-tab="test-history" tabindex="-1">Test History</button>
+            <button class="placement-tab" id="placement-tab-performance" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-performance" data-placement-tab="performance" tabindex="-1">Performance Analysis</button>
+            <button class="placement-tab" id="placement-tab-tracker" type="button" role="tab" aria-selected="false" aria-controls="placement-panel-tracker" data-placement-tab="tracker" tabindex="-1">Preparation Tracker</button>
+          </div>
 
-            <article class="card panel">
+          <section class="placement-tab-panel" id="placement-panel-aptitude" role="tabpanel" aria-labelledby="placement-tab-aptitude">
+            <article class="card panel placement-practice-panel">
               <div class="panel-header">
-                <h3>Add preparation record</h3>
-              </div>
-              <div class="mini-stat" style="margin-bottom:16px;"><span>Overall preparation</span><strong data-placement-overall>0%</strong></div>
-              <form id="placement-form">
-                <div class="form-grid">
-                  <div class="field" style="grid-column:1 / -1;">
-                    <label for="placement-category">Preparation area</label>
-                    <select id="placement-category" name="category">
-                      <option value="Technical Interviews">Technical Interviews</option>
-                      <option value="Aptitude">Aptitude</option>
-                      <option value="Communication">Communication</option>
-                      <option value="DSA & Programming">DSA & Programming</option>
-                      <option value="SQL & DBMS">SQL & DBMS</option>
-                      <option value="Mock Interview">Mock Interview</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  <div class="field" style="grid-column:1 / -1;">
-                    <label for="placement-topic">Topic</label>
-                    <input id="placement-topic" name="topic" type="text" placeholder="Arrays, behavioral questions, or probability" />
-                  </div>
-                  <div class="field" style="grid-column:1 / -1;">
-                    <label for="placement-status">Practice status</label>
-                    <select id="placement-status" name="practice_status">
-                      <option value="not_started">Not started</option>
-                      <option value="in_progress">In progress</option>
-                      <option value="completed">Completed</option>
-                    </select>
-                  </div>
-                  <div class="field" style="grid-column:1 / -1;">
-                    <label for="placement-progress">Progress %</label>
-                    <input id="placement-progress" name="progress" type="number" min="0" max="100" value="0" />
-                  </div>
-                  <div class="field" style="grid-column:1 / -1;">
-                    <label for="placement-note">Preparation notes</label>
-                    <textarea id="placement-note" name="note" placeholder="Topics covered, practice count or mock feedback"></textarea>
-                  </div>
+                <div>
+                  <h3>Aptitude Practice</h3>
+                  <p class="skill-section-description">Choose a subject and difficulty. Submit each answer to see the correct answer and explanation.</p>
                 </div>
-                <div class="form-actions">
-                  <button class="btn btn-primary" type="submit">Save preparation</button>
-                  <button class="btn btn-secondary" type="reset">Clear</button>
+              </div>
+              <div class="placement-filters">
+                <div class="field">
+                  <label for="aptitude-category">Subject</label>
+                  <select id="aptitude-category">
+                    <option value="">All aptitude subjects</option>
+                    <option>Quantitative Aptitude</option>
+                    <option>Logical Reasoning</option>
+                    <option>Verbal Ability</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="aptitude-difficulty">Difficulty</label>
+                  <select id="aptitude-difficulty">
+                    <option value="">All levels</option>
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+              </div>
+              <div id="aptitude-question-list" class="placement-question-list" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-technical" role="tabpanel" aria-labelledby="placement-tab-technical" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Technical MCQ Practice</h3>
+                  <p class="skill-section-description">Practice one question at a time across core CS and programming categories.</p>
+                </div>
+              </div>
+              <div class="placement-filters">
+                <div class="field">
+                  <label for="technical-category">Category</label>
+                  <select id="technical-category">
+                    <option value="">All technical categories</option>
+                    <option>DBMS</option>
+                    <option>Operating Systems</option>
+                    <option>Computer Networks</option>
+                    <option>Object-Oriented Programming</option>
+                    <option>Python</option>
+                    <option>Java</option>
+                    <option>Data Structures and Algorithms</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="technical-difficulty">Difficulty</label>
+                  <select id="technical-difficulty">
+                    <option value="">All levels</option>
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+              </div>
+              <div id="technical-question-list" class="placement-question-list" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-coding" role="tabpanel" aria-labelledby="placement-tab-coding" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Coding Practice</h3>
+                  <p class="skill-section-description">Work through the exercise yourself, then expand the sample solution and explanation. Submitted code is not executed.</p>
+                </div>
+              </div>
+              <div class="placement-filters">
+                <div class="field">
+                  <label for="coding-language">Language</label>
+                  <select id="coding-language">
+                    <option value="">Python and Java</option>
+                    <option>Python</option>
+                    <option>Java</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="coding-difficulty">Difficulty</label>
+                  <select id="coding-difficulty">
+                    <option value="">All levels</option>
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+              </div>
+              <div id="coding-question-list" class="placement-question-list"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-interviews" role="tabpanel" aria-labelledby="placement-tab-interviews" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Interview Question Bank</h3>
+                  <p class="skill-section-description">Use the examples as learning guides and adapt your responses to your own experience.</p>
+                </div>
+              </div>
+              <div class="placement-filters">
+                <div class="field">
+                  <label for="interview-track">Interview section</label>
+                  <select id="interview-track">
+                    <option value="">Technical and HR</option>
+                    <option>Technical Interviews</option>
+                    <option>HR Interviews</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="interview-category">Category</label>
+                  <select id="interview-category">
+                    <option value="">All categories</option>
+                  </select>
+                </div>
+              </div>
+              <div id="interview-question-list" class="placement-question-list"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-mock-tests" role="tabpanel" aria-labelledby="placement-tab-mock-tests" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Timed Mock Test</h3>
+                  <p class="skill-section-description">Choose a test and duration. Your result is scored by the server after submission.</p>
+                </div>
+              </div>
+              <form id="mock-test-config" class="placement-filters mock-test-config">
+                <div class="field">
+                  <label for="mock-test-category">Test category</label>
+                  <select id="mock-test-category" name="test_category" required>
+                    <option>Aptitude</option>
+                    <option>Technical</option>
+                    <option selected>Mixed</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mock-test-difficulty">Difficulty</label>
+                  <select id="mock-test-difficulty" name="difficulty" required>
+                    <option>Easy</option>
+                    <option>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mock-test-duration">Duration</label>
+                  <select id="mock-test-duration" name="duration_seconds" required>
+                    <option value="300">5 minutes</option>
+                    <option value="600" selected>10 minutes</option>
+                    <option value="900">15 minutes</option>
+                    <option value="1200">20 minutes</option>
+                  </select>
+                </div>
+                <div class="mock-test-start">
+                  <p id="mock-test-availability" class="placement-status" role="status" aria-live="polite">Checking available questions...</p>
+                  <button class="btn btn-primary" id="mock-test-start-button" type="submit" disabled>Start Test</button>
                 </div>
               </form>
+
+              <div id="mock-test-status" aria-live="polite"></div>
+              <div id="mock-test-session" class="mock-test-session" hidden>
+                <div class="mock-test-toolbar">
+                  <div>
+                    <strong id="mock-test-heading"></strong>
+                    <p id="mock-test-progress" class="skill-section-description"></p>
+                  </div>
+                  <div class="mock-test-timer-wrap">
+                    <span>Time remaining</span>
+                    <strong id="mock-test-timer" role="timer" aria-live="off">--:--</strong>
+                  </div>
+                </div>
+                <nav id="mock-test-question-nav" class="mock-test-question-nav" aria-label="Mock test questions"></nav>
+                <div id="mock-test-current-question"></div>
+                <div class="mock-test-controls">
+                  <button class="btn btn-secondary" id="mock-test-previous" type="button">Previous</button>
+                  <button class="btn btn-secondary" id="mock-test-next" type="button">Next</button>
+                  <button class="btn btn-primary" id="mock-test-submit" type="button">Submit Test</button>
+                </div>
+              </div>
+
+              <section id="mock-test-results" class="mock-test-results" aria-live="polite" hidden>
+                <div class="panel-header"><h3>Mock Test Results</h3></div>
+                <div id="mock-test-result-summary"></div>
+                <div id="mock-test-result-review" class="placement-question-list"></div>
+              </section>
             </article>
-          </div>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-test-history" role="tabpanel" aria-labelledby="placement-tab-test-history" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Mock Test History</h3>
+                  <p class="skill-section-description">Your saved attempts and results, visible only to your account.</p>
+                </div>
+              </div>
+              <div id="mock-test-history" class="placement-question-list" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-performance" role="tabpanel" aria-labelledby="placement-tab-performance" hidden>
+            <article class="card panel placement-practice-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Performance Analysis</h3>
+                  <p class="skill-section-description">Statistics are calculated from your saved, completed and expired mock tests.</p>
+                </div>
+              </div>
+              <div id="mock-test-performance" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="placement-tab-panel" id="placement-panel-tracker" role="tabpanel" aria-labelledby="placement-tab-tracker" hidden>
+            <div class="page-grid">
+              <article class="card panel">
+                <div class="panel-header">
+                  <h3>Preparation areas</h3>
+                </div>
+                <div id="placement-list" class="progress-stack"></div>
+              </article>
+
+              <article class="card panel">
+                <div class="panel-header">
+                  <h3>Add preparation record</h3>
+                </div>
+                <div class="mini-stat" style="margin-bottom:16px;"><span>Overall preparation</span><strong data-placement-overall>0%</strong></div>
+                <form id="placement-form">
+                  <div class="form-grid">
+                    <div class="field" style="grid-column:1 / -1;">
+                      <label for="placement-category">Preparation area</label>
+                      <select id="placement-category" name="category">
+                        <option value="Technical Interviews">Technical Interviews</option>
+                        <option value="Aptitude">Aptitude</option>
+                        <option value="Communication">Communication</option>
+                        <option value="DSA & Programming">DSA & Programming</option>
+                        <option value="SQL & DBMS">SQL & DBMS</option>
+                        <option value="Mock Interview">Mock Interview</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                      <label for="placement-topic">Topic</label>
+                      <input id="placement-topic" name="topic" type="text" placeholder="Arrays, behavioral questions, or probability" />
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                      <label for="placement-status">Practice status</label>
+                      <select id="placement-status" name="practice_status">
+                        <option value="not_started">Not started</option>
+                        <option value="in_progress">In progress</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                      <label for="placement-progress">Progress %</label>
+                      <input id="placement-progress" name="progress" type="number" min="0" max="100" value="0" />
+                    </div>
+                    <div class="field" style="grid-column:1 / -1;">
+                      <label for="placement-note">Preparation notes</label>
+                      <textarea id="placement-note" name="note" placeholder="Topics covered, practice count or mock feedback"></textarea>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Save preparation</button>
+                    <button class="btn btn-secondary" type="reset">Clear</button>
+                  </div>
+                </form>
+              </article>
+            </div>
+          </section>
         </div>
       </main>
     </div>
 
     <script src="auth.js"></script>
     <script src="script.js"></script>
+    <script src="placement-practice.js"></script>
+    <script src="placement-mock-tests.js"></script>
   </body>
 </html>

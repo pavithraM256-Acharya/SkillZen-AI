@@ -31,15 +31,27 @@ Open `http://127.0.0.1:5500/register.html` (or use VS Code Live Server on port 5
 | Profile | `/api/profile` | Get and save profile |
 | Tasks | `/api/tasks` | List, create, get, update, patch, delete, update status |
 | Study planner | `/api/planner` | List, create, get, update, delete |
-| Skills | `/api/skills` | List, create, update, delete |
+| Skills | `/api/skills` | Tracked-skill CRUD; `GET /explorer` returns the curated catalogue and authenticated student's skill-gap analysis |
 | Internships | `/api/internships` | List, create, update, delete |
-| Placement | `/api/placement` | List, create, update, delete |
+| Placement | `/api/placement` | Existing tracker CRUD and curated practice; timed mock tests, student-scoped history, and performance analysis |
 | Notifications | `/api/notifications` | List, generate reminders, mark read |
 | Analytics | `/api/analytics` | Dashboard, progress history, create snapshot |
 | Career prediction | `/api/career/predict` | Predict a career domain from the authenticated student's saved profile and skills |
 | AI assistant | `/api/assistant` | Authenticated Gemini chat and student-specific conversation history |
 
 State-changing requests require an `X-CSRF-Token` header whose value comes from `GET /api/auth/csrf`. Authentication is session-based; CORS credentials must be enabled by the client.
+
+Placement practice is served from curated application data and requires the authenticated session. `GET /api/placement/practice/questions?section=aptitude|technical` supports optional `category` and `difficulty` filters and never returns answer keys. Submit an option with `POST /api/placement/practice/answers` using `{"question_id":"...","answer":"A"}`; grading and explanations come from the backend, and the request requires CSRF protection. `GET /api/placement/practice/coding` supports `language` and `difficulty` filters; its sample solutions are instructional content and student code is never executed. `GET /api/placement/practice/interviews` supports `track` and `category` filters. Practice content is not persisted and does not change placement-tracker records or scores.
+
+Timed mock tests reuse the aptitude and technical MCQ bank. Start an attempt with `POST /api/placement/mock-tests/start` and `{"test_category":"Mixed","difficulty":"Easy","duration_seconds":600}`; supported durations are 300, 600, 900, and 1,200 seconds. The API selects the questions and stores a protected question-and-answer snapshot, but returns only public question data while the attempt is active. Save each selected option with `POST /api/placement/mock-tests/<attempt_id>/answers` and `{"answers":[{"question_id":"...","answer":"A"}]}`; the server validates ownership, question membership, and expiry before saving. Finish with an empty JSON object at `POST /api/placement/mock-tests/<attempt_id>/submit`; the server grades only its saved answers and records unanswered questions. A late submission is finalized as expired, retaining only answers saved before the server-side deadline. `GET /api/placement/mock-tests/<attempt_id>` resumes an owned active test or reviews a finished attempt. `GET /api/placement/mock-tests/history` lists the authenticated student's attempts; `/history/<attempt_id>` provides review details. `GET /api/placement/mock-tests/performance` calculates score, category and trend statistics from saved completed or expired attempts. Every mock-test endpoint requires the authenticated session; state-changing calls also require the CSRF header.
+
+Fresh databases get `placement_mock_attempts` from `backend\schema.sql`. For an existing database, apply the additive, rerunnable migration with the existing MySQL connection settings:
+
+```powershell
+Get-Content backend\migrations\002_create_placement_mock_attempts.sql | mysql -u YOUR_MYSQL_USER -p YOUR_MYSQL_DATABASE
+```
+
+The migration creates only the student-scoped attempts table. It preserves existing placement records and stores a JSON snapshot for later answer review; no student-submitted code is executed.
 
 ## Gemini-powered student assistant
 
@@ -96,3 +108,13 @@ Example response:
   }
 }
 ```
+
+## Testing
+
+From the repository root, run the backend unit and route regression tests with:
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s backend\tests -v
+```
+
+The tests cover authentication and CSRF behavior, feature API contracts, student scoping, placement practice and mock-test scoring, AI-service failure handling, and career-model training. Most route tests use isolated Flask test clients and mocked database cursors; use a configured MySQL/MariaDB database for live persistence and migration verification. The tests do not reset the database.

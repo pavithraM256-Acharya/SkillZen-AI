@@ -5,6 +5,7 @@ const SkillZenAuth = (() => {
   const ASSISTANT_TIMEOUT_MS = 90000;
   let csrfToken = null;
   let currentUser = null;
+  let initializationPromise = null;
 
   async function parseResponse(response) {
     let payload = null;
@@ -100,12 +101,29 @@ const SkillZenAuth = (() => {
     return stateChangingRequest('/api/auth/register', { name, email, password });
   }
 
+  function clearNotificationPopupSession() {
+    try {
+      for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
+        const key = sessionStorage.key(index);
+        if (key && key.startsWith('skillzen_notification_popup_seen:')) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch (_error) {
+      // Session storage is optional.
+    }
+  }
+
   async function login(email, password) {
-    return stateChangingRequest('/api/auth/login', { email, password });
+    const result = await stateChangingRequest('/api/auth/login', { email, password });
+    if (result.ok) clearNotificationPopupSession();
+    return result;
   }
 
   async function logout() {
-    return stateChangingRequest('/api/auth/logout', {});
+    const result = await stateChangingRequest('/api/auth/logout', {});
+    if (result.ok) clearNotificationPopupSession();
+    return result;
   }
 
   function showError(element, message) {
@@ -285,8 +303,42 @@ const SkillZenAuth = (() => {
     });
   }
 
-  async function init() {
+  async function initialize() {
     const authPage = document.body.dataset.authPage;
+    const savedTheme = (() => {
+      try {
+        return localStorage.getItem('skillzen_theme') === 'dark' ? 'dark' : 'light';
+      } catch (_error) {
+        return 'light';
+      }
+    })();
+    document.documentElement.dataset.theme = savedTheme;
+    if (authPage && !document.querySelector('.auth-theme-toggle')) {
+      const themeButton = document.createElement('button');
+      themeButton.type = 'button';
+      themeButton.className = 'auth-theme-toggle';
+      themeButton.setAttribute('aria-pressed', String(savedTheme === 'dark'));
+      themeButton.setAttribute('aria-label', savedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      themeButton.innerHTML = savedTheme === 'dark'
+        ? '<span aria-hidden="true">☀</span><span>Light</span>'
+        : '<span aria-hidden="true">☾</span><span>Dark</span>';
+      themeButton.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem('skillzen_theme', nextTheme);
+        } catch (_error) {
+          // Theme persistence is optional if browser storage is unavailable.
+        }
+        const isDark = nextTheme === 'dark';
+        themeButton.setAttribute('aria-pressed', String(isDark));
+        themeButton.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeButton.innerHTML = isDark
+          ? '<span aria-hidden="true">☀</span><span>Light</span>'
+          : '<span aria-hidden="true">☾</span><span>Dark</span>';
+      });
+      document.body.appendChild(themeButton);
+    }
     if (authPage) {
       initLoginPage();
       initRegisterPage();
@@ -295,20 +347,34 @@ const SkillZenAuth = (() => {
       const user = await getCurrentUser();
       if (authPage) {
         if (user) window.location.replace('index.html');
-        return;
+        return user;
       }
       if (!user) {
         window.location.replace('login.html');
-        return;
+        return null;
       }
       updateProfileIdentity(user);
       installLogoutControl();
+      return user;
     } catch (_error) {
       if (!authPage) window.location.replace('login.html');
+      return null;
     }
   }
 
-  return { init, getProfile, saveProfile, apiRequest };
+  function init() {
+    if (!initializationPromise) initializationPromise = initialize();
+    return initializationPromise;
+  }
+
+  return {
+    init,
+    getProfile,
+    saveProfile,
+    getCurrentUser,
+    apiRequest,
+    logout
+  };
 })();
 
 window.SkillZenAuth = SkillZenAuth;
